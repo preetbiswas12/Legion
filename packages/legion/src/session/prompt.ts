@@ -1751,6 +1751,13 @@ export const layer = Layer.effect(
           }
           // kilocode_change end
 
+          // kilocode_change start - inject provider-agnostic self-learning harness context
+          const learned = yield* Effect.promise(() =>
+            LegionSessionPrompt.learningContext({ dir: ctx.worktree, session: sessionID, msgs }),
+          )
+          if (learned) system.push(learned)
+          // kilocode_change end
+
           const format = lastUser.format ?? { type: "text" as const }
           if (format.type === "json_schema") system.push(STRUCTURED_OUTPUT_SYSTEM_PROMPT)
           const result = yield* handle.process({

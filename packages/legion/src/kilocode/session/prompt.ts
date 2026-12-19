@@ -20,6 +20,7 @@ import { environmentDetails, type EditorContext } from "@/kilocode/editor-contex
 import { Identifier } from "@/id/id"
 import { Filesystem } from "@/util/filesystem"
 import { InstanceState } from "@/effect/instance-state"
+import { LegionLearning } from "@/kilocode/learning"
 import NATIVE_PLAN_PROMPT from "@/kilocode/session/native-plan-prompt.txt"
 import CODE_SWITCH from "@/session/prompt/code-switch.txt"
 
@@ -459,5 +460,34 @@ export namespace LegionSessionPrompt {
    */
   export function maybeStripHistoricalMedia(msgs: MessageV2.WithParts[]): MessageV2.WithParts[] {
     return hasCompletedSummary(msgs) ? stripHistoricalMedia(msgs) : msgs
+  }
+
+  /**
+   * Build provider-agnostic self-learning context for the current turn from the
+   * project & session knowledge graph and LEGION.md memory.
+   */
+  export async function learningContext(input: {
+    dir: string
+    session: SessionID
+    msgs: MessageV2.WithParts[]
+  }): Promise<string> {
+    const last = input.msgs.findLast((m) => m.info.role === "user")
+    const prompt = last
+      ? last.parts
+          .filter((p): p is MessageV2.TextPart => p.type === "text" && p.synthetic !== true)
+          .map((p) => p.text)
+          .join("\n")
+      : ""
+    const files = last
+      ? last.parts
+          .filter((p): p is MessageV2.FilePart => p.type === "file")
+          .map((p) => p.filename ?? p.url)
+      : []
+    return LegionLearning.context({
+      dir: input.dir,
+      session: input.session,
+      prompt,
+      files,
+    }).catch(() => "")
   }
 }

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "historyId": "217117af-d238-4775-adce-506844b962ee",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\97\\97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013"
+    },
+    "CLAUDE.md": {
+      "hash": "97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\97\\97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013"
+    },
+    "compositions/captions.html": {
+      "hash": "8b7fdf657c5bc7fec02da38e9fd8e9b59467d8eabf61068304130ca25112ef03",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\8b\\8b7fdf657c5bc7fec02da38e9fd8e9b59467d8eabf61068304130ca25112ef03"
+    },
+    "compositions/graphics.html": {
+      "hash": "745534ea11f5dca00ffba791b19a0fd9cf5f2d469fec2a5f523dbb92d1e3efcf",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\74\\745534ea11f5dca00ffba791b19a0fd9cf5f2d469fec2a5f523dbb92d1e3efcf"
+    },
+    "compositions/intro.html": {
+      "hash": "576b87aa4ba0edd1ed88f6427a5bfbf28ae57f33270a2111b9fc4b7204f8732b",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\57\\576b87aa4ba0edd1ed88f6427a5bfbf28ae57f33270a2111b9fc4b7204f8732b"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\53\\53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "a07df0dfce59a588f5c7bbe140790ca1666225e035800a0e90d65b5e65cd961a",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\a0\\a07df0dfce59a588f5c7bbe140790ca1666225e035800a0e90d65b5e65cd961a"
+    },
+    "meta.json": {
+      "hash": "a3816a5e42f47465f73e80bd38bb010ee55bc27c23f1bd51ba1c2b177b1a4b7f",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\a3\\a3816a5e42f47465f73e80bd38bb010ee55bc27c23f1bd51ba1c2b177b1a4b7f"
+    },
+    "package.json": {
+      "hash": "02c82ba79c75ffaeb3c24910e7be3aae617055e5c55fcc05dc87699651806d47",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\02\\02c82ba79c75ffaeb3c24910e7be3aae617055e5c55fcc05dc87699651806d47"
+    },
+    "registry-item.json": {
+      "hash": "692fe82383ecf6afbce46db453323f8f1442a2ae1c815a3e326bbfa2cacd9e59",
+      "content": "C:\\Users\\preet\\.cache\\hyperframes\\history\\217117af-d238-4775-adce-506844b962ee\\blobs\\69\\692fe82383ecf6afbce46db453323f8f1442a2ae1c815a3e326bbfa2cacd9e59"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}

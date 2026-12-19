@@ -19,6 +19,9 @@ import kanagawa from "./theme/kanagawa.json" with { type: "json" }
 import kilo from "./theme/kilo.json" with { type: "json" } // kilocode_change
 import kilo1 from "./theme/kilo-v1.json" with { type: "json" } // kilocode_change
 import legion from "./theme/legion.json" with { type: "json" }
+import legionAurora from "./theme/legion-aurora.json" with { type: "json" } // kilocode_change
+import legionEmber from "./theme/legion-ember.json" with { type: "json" } // kilocode_change
+import legionMidnight from "./theme/legion-midnight.json" with { type: "json" } // kilocode_change
 import material from "./theme/material.json" with { type: "json" }
 import matrix from "./theme/matrix.json" with { type: "json" }
 import mercury from "./theme/mercury.json" with { type: "json" }
@@ -108,6 +111,9 @@ export const DEFAULT_THEMES: Record<string, ThemeJson> = {
   kilo, // kilocode_change
   ["kilo-v1"]: kilo1, // kilocode_change
   legion,
+  ["legion-aurora"]: legionAurora, // kilocode_change
+  ["legion-ember"]: legionEmber, // kilocode_change
+  ["legion-midnight"]: legionMidnight, // kilocode_change
   material,
   matrix,
   mercury,

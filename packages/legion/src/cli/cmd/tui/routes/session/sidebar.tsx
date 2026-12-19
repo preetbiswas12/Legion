@@ -26,6 +26,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
     <Show when={session()}>
       <box
         backgroundColor={theme.backgroundPanel}
+        border={["left"]} // kilocode_change
+        borderColor={theme.borderSubtle} // kilocode_change
         width={42}
         height="100%"
         paddingTop={1}
@@ -88,9 +90,12 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
         <box flexShrink={0} gap={1} paddingTop={1}>
           <TuiPluginRuntime.Slot name="sidebar_footer" mode="single_winner" session_id={props.sessionID}>
             {/* kilocode_change start */}
-            <text fg={theme.textMuted}>
-              <span style={{ fg: theme.success }}>•</span> <b>Legion</b> <span>{InstallationVersion}</span>
-            </text>
+            <box flexDirection="row" justifyContent="space-between" width="100%">
+              <text fg={theme.textMuted}>
+                <span style={{ fg: theme.success }}>•</span> <b>Legion</b> <span>{InstallationVersion}</span>
+              </text>
+              <text fg={theme.textMuted}>/learning</text>
+            </box>
             {/* kilocode_change end */}
           </TuiPluginRuntime.Slot>
         </box>

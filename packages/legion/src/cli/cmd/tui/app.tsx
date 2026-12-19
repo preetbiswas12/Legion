@@ -789,6 +789,17 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
         },
         category: "System",
       },
+      // kilocode_change start - /stats command opens status & self-learning stats
+      {
+        name: "legion.stats",
+        title: "View stats & self-learning",
+        slashName: "stats",
+        run: () => {
+          dialog.replace(() => <DialogStatus />)
+        },
+        category: "System",
+      },
+      // kilocode_change end
       {
         name: "theme.switch",
         title: "Switch theme",

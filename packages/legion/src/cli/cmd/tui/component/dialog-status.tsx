@@ -4,9 +4,10 @@ import { useTheme } from "../context/theme"
 import { useDialog } from "@tui/ui/dialog"
 import { useSync } from "@tui/context/sync"
 import { useProject } from "@tui/context/project"
-import { For, Match, Switch, Show, createMemo } from "solid-js"
+import { For, Match, Switch, Show, createMemo, createResource } from "solid-js"
 import { InstallationVersion } from "@opencode-ai/core/installation/version"
 import { Global } from "@opencode-ai/core/global" // kilocode_change
+import { LegionLearning } from "@/kilocode/learning" // kilocode_change
 
 export type DialogStatusProps = {}
 
@@ -17,6 +18,12 @@ export function DialogStatus() {
   const dialog = useDialog()
 
   const enabledFormatters = createMemo(() => sync.data.formatter.filter((f) => f.enabled))
+  // kilocode_change start - live self-learning stats in status/stats dialog
+  const [learning] = createResource(
+    () => project.instance.path().directory || process.cwd(),
+    (dir) => LegionLearning.stats(dir).catch(() => undefined),
+  )
+  // kilocode_change end
 
   const plugins = createMemo(() => {
     const list = sync.data.config.plugin ?? []
@@ -58,6 +65,21 @@ export function DialogStatus() {
       <text fg={theme.textMuted}>Legion v{InstallationVersion}</text>
       {/* kilocode_change end */}
       {/* kilocode_change start */}
+      <box>
+        <text fg={theme.text}>
+          <b>Self-Learning</b> <span style={{ fg: theme.success }}>• Active (auto)</span>
+        </text>
+        <Show
+          when={learning()}
+          fallback={<text fg={theme.textMuted}>Loading learning graph...</text>}
+        >
+          {(info) => (
+            <text fg={theme.textMuted}>
+              Nodes: {info().totalNodes} · Edges: {info().totalEdges} · Tracked tools: {info().toolCount}
+            </text>
+          )}
+        </Show>
+      </box>
       <box>
         <text fg={theme.text}>Paths</text>
         <text fg={theme.textMuted}>
@@ -102,7 +124,7 @@ export function DialogStatus() {
                       <Match when={item.status === "failed" && item}>{(val) => val().error}</Match>
                       <Match when={item.status === "disabled"}>Disabled in configuration</Match>
                       <Match when={(item.status as string) === "needs_auth"}>
-                        Needs authentication (run: kilo mcp auth {key}){/* kilocode_change */}
+                        Needs authentication (run: legion mcp auth {key}){/* kilocode_change */}
                       </Match>
                       <Match when={(item.status as string) === "needs_client_registration" && item}>
                         {(val) => (val() as { error: string }).error}

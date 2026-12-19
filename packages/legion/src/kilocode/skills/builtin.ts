@@ -5,6 +5,12 @@
 
 import LEGION_CONFIG from "./kilo-config.md"
 import HUMANIZER from "./humanizer.md"
+import HYPERFRAMES from "./hyperframes/hyperframes.md"
+import HYPERFRAMES_CLI from "./hyperframes/hyperframes-cli.md"
+import HYPERFRAMES_REGISTRY from "./hyperframes/hyperframes-registry.md"
+import MEDIA_USE from "./hyperframes/media-use.md"
+import REVERSE_ANY_VIDEO from "./hyperframes/reverse-any-video.md"
+import STYLE_SAMPLING from "./hyperframes/style-sampling.md"
 import { ELC_SKILLS } from "../elc/skills"
 import { CONTEXT_SKILLS } from "../context/skills"
 
@@ -26,6 +32,36 @@ const LEGION_SKILLS: BuiltinSkill[] = [
     description:
       "Rewrite AI-sounding text so it reads naturally without changing what it says. Use when editing or reviewing prose for inflated claims, sales language, vague sources, repetitive structure, stock AI words, passive voice, filler, or chatbot artifacts. Based on Wikipedia's \"Signs of AI writing.\"",
     content: HUMANIZER,
+  },
+  {
+    name: "hyperframes",
+    description: "Create, edit, animate, and render HTML-to-video projects with HyperFrames.",
+    content: HYPERFRAMES,
+  },
+  {
+    name: "hyperframes-cli",
+    description: "HyperFrames CLI: scaffold, check frames, edit timelines, preview, and render.",
+    content: HYPERFRAMES_CLI,
+  },
+  {
+    name: "hyperframes-registry",
+    description: "Browse and install ~450 HyperFrames blocks, transitions, titles, and charts.",
+    content: HYPERFRAMES_REGISTRY,
+  },
+  {
+    name: "media-use",
+    description: "Source or create music, SFX, voiceover, images, cutouts, and color grades for video.",
+    content: MEDIA_USE,
+  },
+  {
+    name: "reverse-any-video",
+    description: "Rebuild any video file as an editable HyperFrames project, verified frame by frame.",
+    content: REVERSE_ANY_VIDEO,
+  },
+  {
+    name: "style-sampling",
+    description: "Produce a new episode in a proven explainer or motion video style.",
+    content: STYLE_SAMPLING,
   },
 ]
 

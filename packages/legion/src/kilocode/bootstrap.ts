@@ -10,6 +10,7 @@ import { SessionExport } from "@/kilocode/session-export"
 import { createWorkspaceProvider } from "@/kilocode/session-export/workspace-provider"
 import { Instance } from "@/kilocode/instance"
 import { Identity } from "@legion/kilo-telemetry"
+import { LegionLearning } from "@/kilocode/learning"
 
 const log = Log.create({ service: "kilocode-bootstrap" })
 
@@ -50,6 +51,12 @@ export namespace KilocodeBootstrap {
           Effect.catchCause((cause) =>
             Effect.sync(() => log.warn("session export bootstrap failed", { err: Cause.squash(cause) })),
           ),
+        )
+        // kilocode_change end
+        // kilocode_change start - self-learning agent harness bootstrap
+        LegionLearning.init(
+          (cb) => Bus.subscribeAll(cb),
+          () => Instance.directory,
         )
         // kilocode_change end
         yield* EffectBridge.fromPromise(() =>

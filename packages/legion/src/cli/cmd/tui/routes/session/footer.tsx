@@ -55,7 +55,7 @@ export function Footer() {
   })
 
   return (
-    <box flexDirection="row" justifyContent="space-between" gap={1} flexShrink={0}>
+    <box flexDirection="row" justifyContent="space-between" gap={1} paddingLeft={1} paddingRight={1} flexShrink={0}> {/* kilocode_change */}
       <text fg={theme.textMuted}>{directory()}</text>
       <box gap={2} flexDirection="row" flexShrink={0}>
         {/* kilocode_change start */}
@@ -97,6 +97,7 @@ export function Footer() {
               </text>
             </Show>
             {/* kilocode_change end */}
+            <text fg={theme.textMuted}>/learning</text>
             <text fg={theme.textMuted}>/status</text>
           </Match>
         </Switch>

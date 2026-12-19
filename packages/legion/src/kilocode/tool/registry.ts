@@ -10,6 +10,7 @@ import { TestRunnerTool } from "./test-runner"
 import { GitPRCreateTool, GitPRListTool } from "../git/pr"
 import { GitConflictResolveTool, GitConflictListTool } from "../git/conflict"
 import { GitBlameTool } from "../git/blame"
+import { LearningTool } from "./learning"
 import * as Tool from "../../tool/tool"
 import { Flag } from "@opencode-ai/core/flag/flag"
 import { Effect } from "effect"
@@ -64,13 +65,14 @@ export namespace KiloToolRegistry {
       const gitConflictResolve = yield* GitConflictResolveTool
       const gitConflictList = yield* GitConflictListTool
       const gitBlame = yield* GitBlameTool
-      if (!notebook) return { codebase, recall, managerModels, manager, process, terminal, testRunner, gitPRCreate, gitPRList, gitConflictResolve, gitConflictList, gitBlame }
+      const learning = yield* LearningTool
+      if (!notebook) return { codebase, recall, managerModels, manager, process, terminal, testRunner, gitPRCreate, gitPRList, gitConflictResolve, gitConflictList, gitBlame, learning }
       const tools = yield* Effect.all({
         notebookRead: NotebookReadTool,
         notebookEdit: NotebookEditTool,
         notebookExecute: NotebookExecuteTool,
       }).pipe(Effect.provideService(Notebook.Service, notebook))
-      return { codebase, recall, managerModels, manager, process, terminal, testRunner, gitPRCreate, gitPRList, gitConflictResolve, gitConflictList, gitBlame, ...tools }
+      return { codebase, recall, managerModels, manager, process, terminal, testRunner, gitPRCreate, gitPRList, gitConflictResolve, gitConflictList, gitBlame, learning, ...tools }
     })
   }
 
@@ -90,6 +92,7 @@ export namespace KiloToolRegistry {
       gitConflictResolve: Tool.Info
       gitConflictList: Tool.Info
       gitBlame: Tool.Info
+      learning?: Tool.Info
       notebookRead?: Tool.Info
       notebookEdit?: Tool.Info
       notebookExecute?: Tool.Info
@@ -111,6 +114,7 @@ export namespace KiloToolRegistry {
         gitConflictList: Tool.init(tools.gitConflictList),
         gitBlame: Tool.init(tools.gitBlame),
       })
+      const learning = tools.learning ? yield* Tool.init(tools.learning) : undefined
       const terminal = tools.terminal ? yield* Tool.init(tools.terminal) : undefined
       const notebooks =
         tools.notebookRead && tools.notebookEdit && tools.notebookExecute
@@ -121,7 +125,7 @@ export namespace KiloToolRegistry {
             })
           : {}
       const semantic = yield* semanticTool(deps, loaders)
-      return { ...base, terminal, ...notebooks, semantic }
+      return { ...base, terminal, ...notebooks, semantic, learning }
     })
   }
 
@@ -184,6 +188,7 @@ export namespace KiloToolRegistry {
       gitConflictResolve: Tool.Def
       gitConflictList: Tool.Def
       gitBlame: Tool.Def
+      learning?: Tool.Def
       notebookRead?: Tool.Def
       notebookEdit?: Tool.Def
       notebookExecute?: Tool.Def
@@ -212,6 +217,7 @@ export namespace KiloToolRegistry {
       tools.gitConflictResolve,
       tools.gitConflictList,
       tools.gitBlame,
+      ...(tools.learning ? [tools.learning] : []),
     ]
   }
 

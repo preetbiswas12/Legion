@@ -11,6 +11,7 @@ import { TuiPluginRuntime } from "@/cli/cmd/tui/plugin/runtime"
 import { useEditorContext } from "@tui/context/editor"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useTuiConfig } from "../context/tui-config"
+import { useTheme } from "../context/theme" // kilocode_change
 
 let once = false
 const placeholder = {
@@ -28,6 +29,7 @@ export function Home() {
   const editor = useEditorContext()
   const dimensions = useTerminalDimensions()
   const tuiConfig = useTuiConfig()
+  const { theme } = useTheme() // kilocode_change
   const promptMaxWidth = createMemo(() => {
     const configured = tuiConfig.prompt?.max_width
     if (configured === "auto") return Math.max(75, Math.floor(dimensions().width * 0.7))
@@ -82,6 +84,21 @@ export function Home() {
           </TuiPluginRuntime.Slot>
         </box>
         <TuiPluginRuntime.Slot name="home_bottom" />
+        {/* kilocode_change start - subtle quick-actions hint bar */}
+        <box paddingTop={1} flexDirection="row" gap={2} flexShrink={0}>
+          <text fg={theme.textMuted}>
+            <span style={{ fg: theme.primary }}>Tab</span> agent
+          </text>
+          <text fg={theme.borderSubtle}>·</text>
+          <text fg={theme.textMuted}>
+            <span style={{ fg: theme.primary }}>/theme</span> themes
+          </text>
+          <text fg={theme.borderSubtle}>·</text>
+          <text fg={theme.textMuted}>
+            <span style={{ fg: theme.primary }}>/learning</span> graph
+          </text>
+        </box>
+        {/* kilocode_change end */}
         <box flexGrow={1} minHeight={0} />
         <Toast />
       </box>

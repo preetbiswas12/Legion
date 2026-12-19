@@ -45,16 +45,16 @@ export function LegionLogo() {
       switch (marker) {
         case "_":
           elements.push(
-          <text fg={blue} bg={shadow} selectable={false}>
-            {" "}
-          </text>,
+            <text fg={blue} bg={shadow} selectable={false}>
+              {" "}
+            </text>,
           )
           break
         case "^":
           elements.push(
-          <text fg={blue} bg={shadow} selectable={false}>
-            ▀
-          </text>,
+            <text fg={blue} bg={shadow} selectable={false}>
+              ▀
+            </text>,
           )
           break
         case "~":

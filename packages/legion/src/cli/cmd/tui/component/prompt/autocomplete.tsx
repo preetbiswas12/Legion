@@ -906,9 +906,14 @@ export function Autocomplete(props: {
                 {option().display}
               </text>
               <Show when={option().description}>
+                {/* kilocode_change start - cleanly truncate long autocomplete descriptions */}
                 <text fg={index === store.selected ? selectedForeground(theme) : theme.textMuted} wrapMode="none">
-                  {option().description}
+                  {Locale.truncate(
+                    option().description!.replace(/\s+/g, " ").trim(),
+                    Math.max(12, position().width - Bun.stringWidth(option().display) - 3),
+                  )}
                 </text>
+                {/* kilocode_change end */}
               </Show>
             </box>
           )}
