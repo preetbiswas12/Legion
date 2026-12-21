@@ -1,0 +1,20 @@
+{
+  "name": "legion-launch-film",
+  "version": "1.0.0",
+  "description": "Legion CLI Launch Film - huashu-motion Direction C: High-Contrast Brutalist CLI Aesthetic",
+  "scripts": {
+    "render": "npx huashu-motion render . --concurrency 1 --format mp4",
+    "qa": "npx huashu-motion qa .",
+    "share": "npx huashu-motion share ."
+  },
+  "keywords": [
+    "legion",
+    "cli",
+    "launch",
+    "film",
+    "huashu-motion",
+    "motion-graphics"
+  ],
+  "author": "",
+  "license": "MIT"
+}

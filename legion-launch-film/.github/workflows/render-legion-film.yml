@@ -22,7 +22,7 @@ jobs:
       - name: 📦 Install dependencies
         run: |
           cd legion-launch-film
-          npm ci
+          npm install --legacy-peer-deps
 
       - name: 🎬 Render film (no signature, concurrency 1)
         # Renders without --blur for low RAM usage (~12-15s)
