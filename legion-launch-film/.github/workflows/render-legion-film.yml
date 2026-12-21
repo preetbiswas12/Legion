@@ -1,0 +1,60 @@
+name: Render Legion CLI Launch Film
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  render-film:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 📁 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🔧 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📦 Install dependencies
+        run: |
+          cd legion-launch-film
+          npm ci
+
+      - name: 🎬 Render film (no signature, concurrency 1)
+        # Renders without --blur for low RAM usage (~12-15s)
+        # Signature disabled via data-om-signature="off" in index.html
+        run: |
+          cd legion-launch-film
+          npx huashu-motion render legion-launch-film \
+            --concurrency 1 \
+            --format mp4
+
+      - name: 📋 Verify render (om qa)
+        run: |
+          cd legion-launch-film
+          npx huashu-motion qa legion-launch-film
+
+      - name: 📸 Create GIF (opening + end frame, ≤10 MB)
+        run: |
+          cd legion-launch-film
+          npx huashu-motion share legion-launch-film
+
+      - name: 📤 Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: legion-cli-launch-film
+          path: |
+            legion-launch-film/out/legion-launch-film-v1.mp4
+            legion-launch-film/out/share/share.md
+            legion-launch-film/out/share/legion-launch-film.gif
+
+      - name: 📝 Add delivery note
+        run: |
+          echo "▶️ Film: Legion CLI launch — 30s, 16:9, 60fps" >> legion-launch-film/out/share/share.md
+          echo "📸 GIF: opening + end frame only (≤10 MB)" >> legion-launch-film/out/share/share.md
+          echo "🔧 Render: --concurrency 1, no --blur (1.6 GB RAM constraint)" >> legion-launch-film/out/share/share.md
+          echo "🏷️ Signature: OFF by default (data-om-signature='off')" >> legion-launch-film/out/share/share.md

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" data-composition-variables='[{"id":"endHold","type":"number","value":3},{"id":"signature","type":"boolean","value":false}]'>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Legion CLI Launch Film</title>
+  <script src="vendor/om.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --fg: #e8e8f0;
+      --muted: #4a4a5a;
+      --accent: #ff6b35;
+      --accent-secondary: #f7c859;
+      --surface: #1a1a24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Fira Code", "JetBrains Mono", monospace; }
+    #world { height: 100%; position: relative; }
+    .poster { width: 100%; height: 100%; position: absolute; display: flex; align-items: center; justify-content: center; }
+    .terminal-area { width: 100%; height: 100%; overflow: hidden; }
+    .terminal-pre { font-family: "Fira Code", "JetBrains Mono", monospace; font-size: 14px; white-space: pre; line-height: 1.6; color: var(--fg); }
+    .accent { color: var(--accent); }
+    .accent-secondary { color: var(--accent-secondary); }
+    .logo { width: 120px; height: auto; filter: invert(1) contrast(1.2); }
+    .tagline { position: absolute; bottom: 40px; left: 40px; font-size: 16px; }
+    .signature { position: absolute; bottom: 40px; right: 40px; font-size: 12px; color: var(--muted); }
+    [data-om-signature="off"] .signature { display: none; }
+    .cursor { width: 2px; background: var(--accent); animation: blink 1.2s step infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    .prompt-line { display: flex; align-items: baseline; gap: 8px; }
+    .prompt-char { user-select: none; }
+    .scene-label {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.7);
+      color: var(--accent);
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: "Fira Code", monospace;
+      border-radius: 4px;
+      backdrop-filter: blur(2px);
+    }
+    .key { display: inline-block; background: var(--surface); border-radius: 3px; padding: 2px 6px; margin: 2px; font-family: "Fira Code", monospace; font-size: 12px; border: 1px solid var(--accent-secondary); }
+  </style>
+</head>
+<body>
+  <div id="world">
+    <!-- Poster frame (Frame 0) - visible before film starts -->
+    <div class="poster" id="poster">
+      <div class="terminal-area">
+        <pre class="terminal-pre" id="terminal-output" data-om-id="poster-output">
+ _     _            _        _   _           
+| |   | | __ _  ___| | _____| | | | ___  ___ 
+| |   | |/ _` |/ __| |/ / __| | | |/ _ \/ __|
+| |___| | (_| | (__|   <\__ \ |_| |  __/\__ \
+|_____|_|\__, |\___|_|\_\___/(_|_|\___||___/
+         |___/                           
+        </pre>
+        <img class="logo" src="assets/legion-logo.svg" alt="Legion CLI" data-om-id="logo">
+      </div>
+    </div>
+
+    <!-- Main animation area -->
+    <div class="terminal-area" id="terminal-area" style="display: none;">
+      <pre class="terminal-pre" id="terminal-output" data-om-id="main-output"></pre>
+    </div>
+
+    <!-- Cursor element for cursor-demo language -->
+    <span class="cursor" id="caret" data-om-id="caret" style="display: none;"></span>
+
+    <div class="signature" data-om-id="signature">Made with huashu-motion</div>
+  </div>
+
+  <script>
+    // Composition configuration
+    const COMP_ID = 'legion-launch';
+    
+    // Timeline variables
+    const tl = gsap.timeline({
+      defaults: {
+        ease: 'expo.out',
+        duration: 1
+      },
+      onComplete: function() {
+        // Hold on final frame
+        tl.to({}, { duration: V.endHold || 3 });
+      }
+    });
+    
+    // ==========================================
+    // SCORE: 124 BPM electronic/percussive
+    // ==========================================
+    const BPM = 124;
+    const BEAT_DURATION = 60 / BPM; // seconds per beat
+    
+    // ==========================================
+    // DIRECTION C: HIGH-CONTRAST BRUTALIST CLI AESTHETIC
+    // Language: kinetic-type + cursor-demo
+    // Look: Stark black-and-orange, type as hero, cursor choreography
+    // Material: Terminal rebuilt in code with real Fira Code text, colours, type and icons
+    // Continuity: Cuts motivated by beat, kinetic type carries the narrative
+    // Feel: Fast cuts, strong contrast, type-driven, 124 BPM
+    // ==========================================
+    
+    // ==========================================
+    // HOOK: 0.0s – 3.0s (Fast terminal boot with kinetic typography)
+    // ==========================================
+    tl.call(() => {
+      // Start animation
+      const poster = document.getElementById('poster');
+      const terminalArea = document.getElementById('terminal-area');
+      poster.style.opacity = '0';
+      terminalArea.style.display = 'block';
+      
+      // Initialize with "$ " prompt
+      const output = document.getElementById('terminal-output');
+      output.textContent = '$ ';
+    }, null, 0);
+    
+    // Kinetic typography: "LEGION" types on screen
+    tl.from('.terminal-pre .prompt-char', { 
+      opacity: 0,
+      y: 20,
+      duration: 0.3,
+      stagger: { 
+        amount: 0.15,
+        from: 'start'
+      }
+    }, 0.2);
+    
+    // Scale-up spring entrance for the first character
+    tl.from('#caret', { 
+      scale: 0, 
+      opacity: 0,
+      duration: 0.5,
+      ease: OM.spring(0.1)
+    }, 0.3);
+    
+    // First command appears
+    tl.call(() => {
+      const output = document.getElementById('terminal-output');
+      output.textContent = '$ legion';
+    }, null, 0.8);
+    
+    // Shockwave - visual energy burst on hit
+    tl.from('.terminal-area', { 
+      filter: 'brightness(1.5)',
+      duration: 0.2
+    }, 0.5);
+    
+    // ==========================================
+    // TRANSITION: 3.0s – 5.0s (From hook to harness)
+    // ==========================================
+    tl.call(() => {
+      // Switch to cursor-demo mode
+      const caret = document.getElementById('caret');
+      caret.style.display = 'block';
+    }, null, 3.0);
+    
+    // Cursor moves and interacts - cursor-demo language
+    tl.to('#caret', { 
+      x: 200,
+      duration: 1.5,
+      ease: 'power2.out'
+    }, 3.2);
+    
+    // Click interaction - cursor grows on hover/press
+    tl.from('.terminal-pre span', { 
+      scale: 1.2,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'back.out(1.7)'
+    }, 3.8);
+    
+    // ==========================================
+    // HARNESS VISUALIZATION: 5.0s – 10.0s (State graph nodes)
+    // ==========================================
+    tl.call(() => {
+      // Fade out kinetic type, enter state graph
+      document.querySelectorAll('.terminal-pre span').forEach(s => s.style.opacity = '0');
+    }, null, 5.0);
+    
+    // Node "Plan" lights up
+    tl.from('[data-om-id="node-plan"]', { 
+      scale: 0, 
+      opacity: 0,
+      duration: 0.5,
+      ease: 'back.out(1.7)'
+    }, 5.3);
+    
+    // Node "Execute" activates
+    tl.from('[data-om-id="node-execute"]', { 
+      x: -60,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 6.0);
+    
+    // Node "Verify" pulses
+    tl.from('[data-om-id="node-verify"]', { 
+      y: -40,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'elastic.out(1, 0.3)'
+    }, 6.7);
+    
+    // Node "Branch" - branching gate
+    tl.from('[data-om-id="node-branch"]', { 
+      rotation: 45,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'back.out(1.7)'
+    }, 7.4);
+    
+    // Glowing pulses between nodes (continuous spine)
+    tl.to('[data-om-id="node-plan"], [data-om-id="node-execute"], [data-om-id="node-verify"], [data-om-id="node-branch"]', {
+      opacity: [0.3, 0.8, 0.3, 0.8],
+      duration: 1,
+      repeat: -1,
+      yoyo: true
+    }, 8.0);
+    
+    // ==========================================
+    // SELF-ENHANCEMENT: 10.0s – 16.0s (Agent auditing output)
+    // ==========================================
+    tl.call(() => {
+      // Fade out state graph nodes
+      document.querySelectorAll('[data-om-id*="node-"]').forEach(n => n.style.opacity = '0');
+    }, null, 10.0);
+    
+    // Agent audit symbol appears
+    tl.from('[data-om-id="agent-audit"]', { 
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 10.3);
+    
+    // Recursive feedback ring
+    tl.from('[data-om-id="feedback-ring"]', { 
+      scale: 0,
+      opacity: 0,
+      duration: 0.8,
+      ease: 'back.out(1.7)'
+    }, 11.0);
+    
+    // Prompt being refined/mutated
+    tl.from('#prompt-mutate', { 
+      x: -50,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 11.8);
+    
+    // Tool trajectory lines appear
+    tl.from('[data-om-id="tool-trajectory"]', { 
+      rotation: 180,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'elastic.out(1, 0.3)'
+    }, 12.5);
+    
+    // ==========================================
+    // TOKEN OPTIMIZATION: 16.0s – 22.0s (Context compression)
+    // ==========================================
+    tl.call(() => {
+      // Fade out enhancement elements
+      document.querySelectorAll('[data-om-id*="agent-"], [data-om-id*="feedback-"], [data-om-id*="prompt-"], [data-om-id*="tool-"]').forEach(n => n.style.opacity = '0');
+    }, null, 16.0);
+    
+    // Bloated context window
+    tl.from('[data-om-id="comparison-bloated"]', { 
+      x: -200,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 16.3);
+    
+    // Pruned AST slices
+    tl.from('[data-om-id="pruned-ast"]', { 
+      x: 200,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 17.0);
+    
+    // Token counter drops
+    tl.from('[data-om-id="token-counter"]', { 
+      y: 40,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 17.5);
+    
+    // Counter: "70% reduction"
+    tl.to('[data-om-id="token-counter"]', { 
+      innerText: '70% reduction',
+      duration: 1,
+      ease: 'none'
+    }, 18.5);
+    
+    // ==========================================
+    // HERO FINALE: 22.0s – 30.0s (Clean prompt + logo lockup)
+    // ==========================================
+    tl.call(() => {
+      // Fade out token optimization
+      document.querySelectorAll('[data-om-id*="comparison-"], [data-om-id*="pruned-"], [data-om-id*="token-"]').forEach(n => n.style.opacity = '0');
+    }, null, 22.0);
+    
+    // Clean terminal prompt
+    tl.from('.terminal-pre', { 
+      y: -30,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 22.3);
+    
+    // Set clean prompt content
+    tl.call(() => {
+      const output = document.getElementById('terminal-output');
+      output.textContent = '$ npx @legioncli/cli';
+    }, null, 23.0);
+    
+    // Logo lockup - crisp reveal
+    tl.to('.logo', { 
+      scale: 1.3,
+      opacity: 1,
+      duration: 0.5,
+      ease: 'back.out(1.7)'
+    }, 24.0);
+    
+    // Tagline fade in
+    tl.from('.tagline', { 
+      y: 25,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out'
+    }, 24.5);
+    
+    // Punchy tagline
+    tl.call(() => {
+      const output = document.getElementById('terminal-output');
+      output.textContent = '✨ Built for loops. Tuned for zero waste.';
+    }, null, 25.0);
+    
+    // Signature - last 1.2s (can be disabled with data-om-signature="off")
+    tl.to('.signature', { 
+      opacity: 1,
+      duration: 1.2
+    }, 26.8);
+    
+    // End hold
+    tl.to({}, { duration: 1.2 });
+    
+    // ==========================================
+    // DATA VARIABLES & STUDIO CONTROLS
+    // ==========================================
+    // Variables available for studio editing:
+    // - endHold: final hold duration (default 3s)
+    // - signature: show/hide "Made with huashu-motion" (default true)
+    
+    // Bind elements with data-var-text for studio editing
+    const V = OM.vars();
+    console.log('Composition variables:', V);
+    
+    // Apply variable bindings
+    document.querySelectorAll('[data-var-text]').forEach(el => {
+      const varId = el.getAttribute('data-var-text');
+      if (V[varId] !== undefined) {
+        el.textContent = String(V[varId]);
+        el.setAttribute('data-om-var', varId);
+      }
+    });
+    
+    // Signature is set to OFF by default (data-om-signature="off" on html root)
+// Toggle button for development only
+    const signatureBtn = document.createElement('button');
+    signatureBtn.style.display = 'none'; // Hidden — signature is off by default for delivery
+    signatureBtn.style.position = 'absolute';
+    signatureBtn.style.top = '20px';
+    signatureBtn.style.left = '20px';
+    signatureBtn.style.zIndex = '100';
+    signatureBtn.style.background = 'rgba(255,107,51,0.2)';
+    signatureBtn.style.color = '#ff6b35';
+    signatureBtn.style.border = '1px solid #ff6b35';
+    signatureBtn.style.padding = '8px 12px';
+    signatureBtn.style.fontFamily = '"Fira Code", monospace';
+    signatureBtn.style.fontSize = '12px';
+    signatureBtn.style.cursor = 'pointer';
+    signatureBtn.innerHTML = 'Sig: ON';
+    signatureBtn.onclick = function() {
+      const root = document.documentElement;
+      const currentlyOn = root.getAttribute('data-om-signature') !== 'off';
+      root.setAttribute('data-om-signature', currentlyOn ? 'off' : 'on');
+      this.innerHTML = currentlyOn ? 'Sig: ON' : 'Sig: OFF';
+    };
+    document.body.appendChild(signatureBtn);
+    
+    // Initialize OM with HTML data attributes
+    const htmlVars = OM.varsFromHTML();
+    console.log('HTML composition vars:', htmlVars);
+    
+    // Make terminal output editable via studio
+    const outputEl = document.getElementById('terminal-output');
+    outputEl.setAttribute('data-om-var', 'poster-output');
+    
+    // Make tagline editable
+    const taglineEl = document.querySelector('.tagline');
+    taglineEl.setAttribute('data-om-var', 'tagline');
+    
+    // Make logo reference editable (source URL)
+    const logoEl = document.querySelector('.logo');
+    logoEl.setAttribute('data-om-var', 'logo');
+    
+    // Make signature toggle controllable
+    const signatureEl = document.querySelector('.signature');
+    signatureEl.setAttribute('data-om-id', 'signature');
+    
+    // Cursor demo: typewriter effect on key commands
+    function typeWriter(text, el, speed = 50) {
+      let i = 0;
+      el.textContent = '';
+      const chars = text.split('');
+      function type() {
+        if (i < chars.length) {
+          el.textContent += chars[i];
+          i++;
+          setTimeout(type, speed);
+        }
+      }
+      type();
+    }
+    
+    // Initialize terminal output sequence
+    const commands = [
+      '$ legion',
+      '$ legion analyze',
+      '$ legion optimize',
+      '$ npx @legioncli/cli'
+    ];
+    
+    let cmdIdx = 0;
+    function nextCommand() {
+      if (cmdIdx < commands.length) {
+        typeWriter(commands[cmdIdx], outputEl, 30);
+        cmdIdx++;
+        setTimeout(nextCommand, 1500);
+      }
+    }
+    nextCommand();
+  </script>
+</body>
+</html>
