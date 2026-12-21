@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-composition-variables='[{"id":"endHold","type":"number","value":3},{"id":"signature","type":"boolean","value":false}]'>
+<html lang="en" data-composition-id="legion-launch" data-duration="30" data-composition-variables='[{"id":"endHold","type":"number","value":3},{"id":"signature","type":"boolean","value":false}]'>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=1920, user-scalable=no, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="applicable-device" content="desktop">
   <title>Legion CLI Launch Film</title>
   <script src="vendor/om.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script>window.__timelines = []</script>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -16,8 +18,9 @@
       --surface: #1a1a24;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Fira Code", "JetBrains Mono", monospace; }
-    #world { height: 100%; position: relative; }
+    html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Fira Code", "JetBrains Mono", monospace; }
+body { display: flex; align-items: center; justify-content: center; min-height: 1080px; position: relative; }
+    #world { height: 100%; width: 100%; position: relative; aspect-ratio: 16/9 !important; }
     .poster { width: 100%; height: 100%; position: absolute; display: flex; align-items: center; justify-content: center; }
     .terminal-area { width: 100%; height: 100%; overflow: hidden; }
     .terminal-pre { font-family: "Fira Code", "JetBrains Mono", monospace; font-size: 14px; white-space: pre; line-height: 1.6; color: var(--fg); }
@@ -89,6 +92,9 @@
         tl.to({}, { duration: V.endHold || 3 });
       }
     });
+    // Register timeline for hyperframes detection
+    window.__timelines = window.__timelines || [];
+    window.__timelines.push(tl);
     
     // ==========================================
     // SCORE: 124 BPM electronic/percussive
