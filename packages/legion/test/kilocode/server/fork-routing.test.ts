@@ -7,15 +7,15 @@ function url(path: string) {
 
 describe("forkTargetDirectory", () => {
   test("honors the explicit directory query on a fork request", () => {
-    expect(forkTargetDirectory("POST", url("/session/ses_abc/fork?directory=/repo/.kilocodecodecodecode/worktrees/x"), {})).toBe(
-      "/repo/.kilocodecodecodecode/worktrees/x",
+    expect(forkTargetDirectory("POST", url("/session/ses_abc/fork?directory=/repo/.legion/worktrees/x"), {})).toBe(
+      "/repo/.legion/worktrees/x",
     )
   })
 
   test("falls back to the x-kilo-directory header when no query is present", () => {
     expect(
-      forkTargetDirectory("POST", url("/session/ses_abc/fork"), { "x-kilo-directory": "/repo/.kilocodecodecodecode/worktrees/y" }),
-    ).toBe("/repo/.kilocodecodecodecode/worktrees/y")
+      forkTargetDirectory("POST", url("/session/ses_abc/fork"), { "x-kilo-directory": "/repo/.legion/worktrees/y" }),
+    ).toBe("/repo/.legion/worktrees/y")
   })
 
   test("returns undefined when the fork request carries no target directory", () => {

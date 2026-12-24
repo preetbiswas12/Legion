@@ -5,11 +5,23 @@ import { resetDatabase } from "../fixture/db"
 import { tmpdir } from "../fixture/fixture"
 
 const root = path.resolve(import.meta.dir, "..")
-const paths = [/\bDatabase\.getPath\s*\(/, /\bDatabase\.Path\b/, /kilo\.db(?:-wal|-shm)?/]
-const removals = [/\b(?:rm|rmSync|unlink|unlinkSync)\s*\(/, /\bBun\.file\s*\([^)]*\)\.delete\s*\(/]
+const paths = [/\bDatabase\.(?:getPath|Path)\b/, /(?:kilo|legion)\.db(?:-wal|-shm)?/]
+const removeCalls = /\b(?:rm|rmSync|unlink|unlinkSync)\s*\(([^)]*)\)|\bBun\.file\s*\(([^)]*)\)\.delete\s*\(/g
 
 function dangerous(source: string) {
-  return paths.some((pattern) => pattern.test(source)) && removals.some((pattern) => pattern.test(source))
+  if (!paths.some((pattern) => pattern.test(source))) return false
+  const names = new Set<string>()
+  for (const match of source.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^\n;]*(?:Database\.(?:getPath|Path)|(?:kilo|legion)\.db)/g)) {
+    if (match[1]) names.add(match[1])
+  }
+  for (const match of source.matchAll(removeCalls)) {
+    const args = match[1] ?? match[2] ?? ""
+    if (paths.some((pattern) => pattern.test(args))) return true
+    for (const name of names) {
+      if (new RegExp(`\\b${name}\\b`).test(args)) return true
+    }
+  }
+  return false
 }
 
 // Root cause of the session loss this protects against:
@@ -24,7 +36,7 @@ function dangerous(source: string) {
 //    kilo.db-shm. The test then recreated the database and inserted its
 //    identifiable "parent" and "child" sessions.
 // 4. Conversations stored only in the deleted database were lost. Git
-//    worktrees, branches, and .kilocodecodecodecode/agent-manager.json survived because they are
+//    worktrees, branches, and .legion/agent-manager.json survived because they are
 //    stored separately.
 //
 // Keep both the runtime guard and this source scan so a misconfigured test run
@@ -40,15 +52,15 @@ describe("test database safety", () => {
     // reset helper rejects it before cleanup can run.
     await using tmp = await tmpdir()
     const file = path.join(tmp.path, "sessions.db")
-    const previous = Flag.kilocodecodecodecode_DB
+    const previous = Flag.KILO_DB
     await Bun.write(file, "preserve me")
-    Flag.kilocodecodecodecode_DB = file
+    Flag.KILO_DB = file
 
     try {
       await expect(resetDatabase()).rejects.toThrow(`Refusing to reset non-test database: ${file}`)
       expect(await Bun.file(file).text()).toBe("preserve me")
     } finally {
-      Flag.kilocodecodecodecode_DB = previous
+      Flag.KILO_DB = previous
     }
   })
 

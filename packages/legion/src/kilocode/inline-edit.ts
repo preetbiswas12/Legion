@@ -164,42 +164,35 @@ export function parseEditDiff(diff: string): {
   return { added, removed, hunks }
 }
 
+const Parameters = Schema.Struct({
+  filePath: Schema.String,
+  range: Schema.Struct({
+    start: Schema.Struct({
+      line: Schema.Number,
+      character: Schema.Number,
+    }),
+    end: Schema.Struct({
+      line: Schema.Number,
+      character: Schema.Number,
+    }),
+  }),
+  oldText: Schema.String,
+  newText: Schema.String,
+  description: Schema.String,
+})
+
 export function createInlineEditTool(
-  apply: (proposal: Proposal) => Promise<ApplyResult>,
-  onApply?: (proposal: Proposal, result: ApplyResult) => void,
-  onCancel?: (proposal: Proposal, reason: string) => void,
+  apply: (proposal: InlineEdit.Proposal) => Promise<InlineEdit.ApplyResult>,
+  onApply?: (proposal: InlineEdit.Proposal, result: InlineEdit.ApplyResult) => void,
+  onCancel?: (proposal: InlineEdit.Proposal, reason: string) => void,
 ): {
   description: string
-  parameters: {
-    filePath: string
-    range: {
-      start: { line: number; character: number }
-      end: { line: number; character: number }
-    }
-    oldText: string
-    newText: string
-    description: string
-  }
+  parameters: typeof Parameters
   execute: (params: any, ctx: any) => Promise<any>
 } {
   return {
     description: "Apply an inline edit to a file",
-    parameters: {
-      filePath: Schema.String,
-      range: Schema.Struct({
-        start: Schema.Struct({
-          line: Schema.Number,
-          character: Schema.Number,
-        }),
-        end: Schema.Struct({
-          line: Schema.Number,
-          character: Schema.Number,
-        }),
-      }),
-      oldText: Schema.String,
-      newText: Schema.String,
-      description: Schema.String,
-    },
+    parameters: Parameters,
     execute: async (params, ctx) => {
       const proposal = createProposal(
         params.filePath,

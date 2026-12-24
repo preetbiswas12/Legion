@@ -96,6 +96,7 @@ export namespace KilocodeConfig {
     if (file.endsWith(".jsonc")) {
       if (source === undefined && Object.keys(mergeConfig({}, patch)).length === 0) return
       const updated = input.patch(before, patch)
+      if (source === undefined && updated === before) return
       yield* input.fs.writeWithDirs(file, updated).pipe(Effect.orDie)
       return
     }

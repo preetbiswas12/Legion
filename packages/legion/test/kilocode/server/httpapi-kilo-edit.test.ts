@@ -12,7 +12,7 @@ import { disposeAllInstances, tmpdir } from "../../fixture/fixture"
 void Log.init({ print: false })
 
 const env = {
-  KILO_AUTH_CONTENT: process.env.kilocodecodecodecodecode_AUTH_CONTENT,
+  KILO_AUTH_CONTENT: process.env.KILO_AUTH_CONTENT,
   INCEPTION_API_KEY: process.env.INCEPTION_API_KEY,
 }
 
@@ -71,7 +71,7 @@ function completion(input: RequestInfo | URL) {
 }
 
 function authenticate() {
-  process.env.kilocodecodecodecodecode_AUTH_CONTENT = JSON.stringify({
+  process.env.KILO_AUTH_CONTENT = JSON.stringify({
     kilo: {
       type: "oauth",
       refresh: "refresh-token",
@@ -97,12 +97,12 @@ afterEach(async () => {
 
 describe.skip("HttpApi Kilo next edit (skipped — Kilocode gateway)", () => {
   test("requires Kilo Gateway authentication for the Kilo-backed model", async () => {
-    process.env.kilocodecodecodecodecode_AUTH_CONTENT = "{}"
+    process.env.KILO_AUTH_CONTENT = "{}"
     expect((await send()).status).toBe(401)
   })
 
   test("rejects non-edit placeholder targets", async () => {
-    process.env.kilocodecodecodecodecode_AUTH_CONTENT = "{}"
+    process.env.KILO_AUTH_CONTENT = "{}"
     expect((await send({ ...edit, model: "mistralai/codestral-2508" })).status).toBe(400)
   })
 
@@ -142,7 +142,7 @@ describe.skip("HttpApi Kilo next edit (skipped — Kilocode gateway)", () => {
   })
 
   test("preserves direct Inception BYOK edits", async () => {
-    process.env.kilocodecodecodecodecode_AUTH_CONTENT = "{}"
+    process.env.KILO_AUTH_CONTENT = "{}"
     process.env.INCEPTION_API_KEY = "inception-token"
     const calls: Array<{ input: RequestInfo | URL; init?: RequestInit }> = []
     const mock = stub(async (input, init) => {

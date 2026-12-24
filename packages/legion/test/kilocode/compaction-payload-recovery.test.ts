@@ -279,7 +279,7 @@ describe("KiloCompactionPayloadRecovery", () => {
       return Stream.fail(
         new APICallError({
           message: "Request Entity Too Large",
-          url: "https://api.kilocode.ai/api/openrouter/responses",
+          url: "https://api.kilo.ai/api/openrouter/responses",
           requestBodyValues: {},
           statusCode: 413,
           responseHeaders: { "content-type": "text/plain" },

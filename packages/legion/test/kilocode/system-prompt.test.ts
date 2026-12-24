@@ -130,13 +130,13 @@ describe("SystemPrompt.provider", () => {
 describe("environmentDetails", () => {
   test("includes cwd and worktree in dynamic context", () => {
     const result = environmentDetails({
-      directory: "/repo/.kilocodecodecodecode/worktrees/feature",
-      worktree: "/repo/.kilocodecodecodecode/worktrees/feature",
+      directory: "/repo/.legion/worktrees/feature",
+      worktree: "/repo/.legion/worktrees/feature",
       activeFile: "src/app.ts",
     })
 
-    expect(result).toContain("Working directory: /repo/.kilocodecodecodecode/worktrees/feature")
-    expect(result).toContain("Workspace root folder: /repo/.kilocodecodecodecode/worktrees/feature")
+    expect(result).toContain("Working directory: /repo/.legion/worktrees/feature")
+    expect(result).toContain("Workspace root folder: /repo/.legion/worktrees/feature")
     expect(result).toContain("Active file: src/app.ts")
   })
 })

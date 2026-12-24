@@ -6,7 +6,7 @@ import path from "path"
 describe("McpMigrator", () => {
   describe("convertServer", () => {
     test("converts local server with command and args", () => {
-      const server: McpMigrator.kilocodecodecodecodecodeMcpServer = {
+      const server: McpMigrator.KilocodeMcpServer = {
         command: "npx",
         args: ["-y", "@modelcontextprotocol/server-filesystem"],
         env: { NODE_ENV: "production" },
@@ -22,7 +22,7 @@ describe("McpMigrator", () => {
     })
 
     test("converts server with command only (no args)", () => {
-      const server: McpMigrator.kilocodecodecodecodecodeMcpServer = {
+      const server: McpMigrator.KilocodeMcpServer = {
         command: "my-mcp-server",
       }
 
@@ -35,7 +35,7 @@ describe("McpMigrator", () => {
     })
 
     test("converts disabled servers with enabled: false", () => {
-      const server: McpMigrator.kilocodecodecodecodecodeMcpServer = {
+      const server: McpMigrator.KilocodeMcpServer = {
         command: "npx",
         args: ["-y", "some-package"],
         disabled: true,
@@ -51,7 +51,7 @@ describe("McpMigrator", () => {
     })
 
     test("omits environment when env is empty object", () => {
-      const server: McpMigrator.kilocodecodecodecodecodeMcpServer = {
+      const server: McpMigrator.KilocodeMcpServer = {
         command: "npx",
         env: {},
       }
@@ -66,7 +66,7 @@ describe("McpMigrator", () => {
     })
 
     test("omits environment when env is undefined", () => {
-      const server: McpMigrator.kilocodecodecodecodecodeMcpServer = {
+      const server: McpMigrator.KilocodeMcpServer = {
         command: "npx",
       }
 
@@ -76,7 +76,7 @@ describe("McpMigrator", () => {
     })
 
     test("preserves multiple environment variables", () => {
-      const server: McpMigrator.kilocodecodecodecodecodeMcpServer = {
+      const server: McpMigrator.KilocodeMcpServer = {
         command: "node",
         args: ["server.js"],
         env: {
@@ -177,10 +177,10 @@ describe("McpMigrator", () => {
       expect(result.skipped).toHaveLength(0)
     })
 
-    test("migrates servers from project .kilocodecodecodecode/mcp.json", async () => {
+    test("migrates servers from project .legion/mcp.json", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecode")
+          const settingsDir = path.join(dir, ".legion")
           await Bun.write(
             path.join(settingsDir, "mcp.json"),
             JSON.stringify({
@@ -207,10 +207,10 @@ describe("McpMigrator", () => {
       })
     })
 
-    test("reads from legacy .kilocodecodecodecodecode/mcp.json when .kilocodecodecodecode/mcp.json is absent", async () => {
+    test("reads from legacy .kilocode/mcp.json when .legion/mcp.json is absent", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecodecode")
+          const settingsDir = path.join(dir, ".kilocode")
           await Bun.write(
             path.join(settingsDir, "mcp.json"),
             JSON.stringify({
@@ -237,13 +237,13 @@ describe("McpMigrator", () => {
       })
     })
 
-    // Regression: malformed .kilocodecodecodecodecode/mcp.json must not prevent .kilocodecodecodecode/mcp.json from loading
-    test("loads .kilocodecodecodecode/mcp.json even when .kilocodecodecodecodecode/mcp.json is malformed", async () => {
+    // Regression: malformed .kilocode/mcp.json must not prevent .legion/mcp.json from loading
+    test("loads .legion/mcp.json even when .kilocode/mcp.json is malformed", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          await Bun.write(path.join(dir, ".kilocodecodecodecodecode", "mcp.json"), "{ corrupt json !!!")
+          await Bun.write(path.join(dir, ".kilocode", "mcp.json"), "{ corrupt json !!!")
           await Bun.write(
-            path.join(dir, ".kilocodecodecodecode", "mcp.json"),
+            path.join(dir, ".legion", "mcp.json"),
             JSON.stringify({
               mcpServers: {
                 valid: { command: "valid-cmd", args: ["--ok"] },
@@ -265,11 +265,11 @@ describe("McpMigrator", () => {
       })
     })
 
-    test(".kilocodecodecodecode/mcp.json overrides .kilocodecodecodecodecode/mcp.json for same server name", async () => {
+    test(".legion/mcp.json overrides .kilocode/mcp.json for same server name", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
           await Bun.write(
-            path.join(dir, ".kilocodecodecodecodecode", "mcp.json"),
+            path.join(dir, ".kilocode", "mcp.json"),
             JSON.stringify({
               mcpServers: {
                 myserver: { command: "old-cmd", args: ["old"] },
@@ -277,7 +277,7 @@ describe("McpMigrator", () => {
             }),
           )
           await Bun.write(
-            path.join(dir, ".kilocodecodecodecode", "mcp.json"),
+            path.join(dir, ".legion", "mcp.json"),
             JSON.stringify({
               mcpServers: {
                 myserver: { command: "new-cmd", args: ["new"] },
@@ -301,7 +301,7 @@ describe("McpMigrator", () => {
     test("imports disabled servers with enabled: false", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecode")
+          const settingsDir = path.join(dir, ".legion")
           await Bun.write(
             path.join(settingsDir, "mcp.json"),
             JSON.stringify({
@@ -335,7 +335,7 @@ describe("McpMigrator", () => {
     test("warns about alwaysAllow permissions that cannot be migrated", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecode")
+          const settingsDir = path.join(dir, ".legion")
           await Bun.write(
             path.join(settingsDir, "mcp.json"),
             JSON.stringify({
@@ -365,7 +365,7 @@ describe("McpMigrator", () => {
     test("migrates multiple servers correctly", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecode")
+          const settingsDir = path.join(dir, ".legion")
           await Bun.write(
             path.join(settingsDir, "mcp.json"),
             JSON.stringify({
@@ -409,7 +409,7 @@ describe("McpMigrator", () => {
     test("handles empty mcpServers object", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecode")
+          const settingsDir = path.join(dir, ".legion")
           await Bun.write(
             path.join(settingsDir, "mcp.json"),
             JSON.stringify({
@@ -428,10 +428,10 @@ describe("McpMigrator", () => {
     })
 
     // Regression: project-level MCP settings use mcp.json, not mcp_settings.json
-    test("does not read project-level .kilocodecodecodecode/mcp_settings.json", async () => {
+    test("does not read project-level .legion/mcp_settings.json", async () => {
       await using tmp = await tmpdir({
         init: async (dir) => {
-          const settingsDir = path.join(dir, ".kilocodecodecodecode")
+          const settingsDir = path.join(dir, ".legion")
           await Bun.write(
             path.join(settingsDir, "mcp_settings.json"),
             JSON.stringify({
@@ -548,7 +548,7 @@ describe("McpMigrator", () => {
       test("migrates streamable-http server from project settings", async () => {
         await using tmp = await tmpdir({
           init: async (dir) => {
-            const settingsDir = path.join(dir, ".kilocodecodecodecode")
+            const settingsDir = path.join(dir, ".legion")
             await Bun.write(
               path.join(settingsDir, "mcp.json"),
               JSON.stringify({
@@ -578,7 +578,7 @@ describe("McpMigrator", () => {
       test("migrates sse server from project settings", async () => {
         await using tmp = await tmpdir({
           init: async (dir) => {
-            const settingsDir = path.join(dir, ".kilocodecodecodecode")
+            const settingsDir = path.join(dir, ".legion")
             await Bun.write(
               path.join(settingsDir, "mcp.json"),
               JSON.stringify({
@@ -608,7 +608,7 @@ describe("McpMigrator", () => {
       test("migrates mixed stdio and remote servers", async () => {
         await using tmp = await tmpdir({
           init: async (dir) => {
-            const settingsDir = path.join(dir, ".kilocodecodecodecode")
+            const settingsDir = path.join(dir, ".legion")
             await Bun.write(
               path.join(settingsDir, "mcp.json"),
               JSON.stringify({
@@ -656,7 +656,7 @@ describe("McpMigrator", () => {
       test("migrates remote server with headers and auth", async () => {
         await using tmp = await tmpdir({
           init: async (dir) => {
-            const settingsDir = path.join(dir, ".kilocodecodecodecode")
+            const settingsDir = path.join(dir, ".legion")
             await Bun.write(
               path.join(settingsDir, "mcp.json"),
               JSON.stringify({
@@ -694,7 +694,7 @@ describe("McpMigrator", () => {
       test("imports disabled remote servers with enabled: false", async () => {
         await using tmp = await tmpdir({
           init: async (dir) => {
-            const settingsDir = path.join(dir, ".kilocodecodecodecode")
+            const settingsDir = path.join(dir, ".legion")
             await Bun.write(
               path.join(settingsDir, "mcp.json"),
               JSON.stringify({

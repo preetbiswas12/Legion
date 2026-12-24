@@ -11,6 +11,7 @@ import { SessionExport } from "@/kilocode/session-export"
 import { LegionShutdown } from "@/kilocode/cli/shutdown"
 import { createHelpCommand } from "@/kilocode/help-command"
 import { LegionConsoleCommand } from "@/kilocode/cli/cmd/console"
+import { LearningCommand } from "@/kilocode/cli/cmd/learning"
 import { RollCallCommand } from "@/kilocode/cli/cmd/roll-call"
 
 import { DaemonCommand } from "@/kilocode/cli/cmd/daemon"
@@ -35,6 +36,7 @@ export namespace LegionCli {
       .command(DaemonCommand)
       .command(UpdateCommand)
       .command(ConfigCLICommand)
+      .command(LearningCommand)
     if (InstallationBuildKind !== "release") cli.command(DevSetupCommand).command(DevAliasCommand)
     // Safe self-reference: `cli` is a typed parameter and yargs `.command()` returns the same
     // instance, so the help command can resolve the fully-built root at handler time. This also

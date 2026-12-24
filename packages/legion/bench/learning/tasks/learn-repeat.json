@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ts-arithmetic-test",
+    "family": "ts-failing-test",
+    "repo": "ts-arithmetic",
+    "prompt": "Fix the implementation in src/math.ts so the test suite passes. Run the tests to verify.",
+    "setup": [],
+    "verify": ["bun test"]
+  },
+  {
+    "id": "ts-string-slug",
+    "family": "ts-string-fix",
+    "repo": "ts-strings",
+    "prompt": "Fix slugify in src/slug.ts so punctuation and surrounding whitespace are removed without leaving leading or trailing dashes. Run the tests to verify.",
+    "setup": [],
+    "verify": ["bun test"]
+  },
+  {
+    "id": "ts-config-timeout",
+    "family": "ts-config-fix",
+    "repo": "ts-config",
+    "prompt": "Fix parseTimeout in src/config.ts so missing or invalid values fall back to the default timeout. Run the tests to verify.",
+    "setup": [],
+    "verify": ["bun test"]
+  }
+]

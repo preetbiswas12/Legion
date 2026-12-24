@@ -6,8 +6,33 @@ import fs from "fs/promises"
 import { afterAll } from "bun:test"
 import { remove as cleanup } from "./kilocode/cleanup" // kilocode_change
 
+// kilocode_change start - isolate tests from host git repos and real user home config on Windows.
+// Non-git projects use "/" as their worktree root, so temp dirs under %USERPROFILE% walk through
+// the real ~/.legion and pick up user config. C:\Users\Public is outside the user profile.
+const base = await (async () => {
+  if (process.platform !== "win32") return os.tmpdir()
+  const root = path.join(process.env["PUBLIC"] || "C:\\Users\\Public", "opencode-test-tmp")
+  try {
+    await fs.mkdir(root, { recursive: true })
+    // Stop FileSystem.up({ targets: [".git"] }) from escaping the temp root into C:\.git.
+    await fs.writeFile(path.join(root, ".git"), `gitdir: ${path.join(root, ".missing-git-sentinel")}\n`)
+    process.env["TEMP"] = root
+    process.env["TMP"] = root
+    const floor = process.env["GIT_CEILING_DIRECTORIES"]
+    process.env["GIT_CEILING_DIRECTORIES"] = floor ? `${root}${path.delimiter}${floor}` : root
+    // Share Bun transpiler cache across spawned processes so daemon/serve
+    // child processes avoid the cold-transpile cost on every test file.
+    process.env["BUN_RUNTIME_TRANSPILER_CACHE_PATH"] = path.join(root, "transpiler-cache")
+    return root
+  } catch (err) {
+    console.warn("failed to create isolated test temp directory, falling back to os.tmpdir()", err)
+    return os.tmpdir()
+  }
+})()
+// kilocode_change end
+
 // Set XDG env vars FIRST, before any src/ imports
-const dir = path.join(os.tmpdir(), "opencode-test-data-" + process.pid)
+const dir = path.join(base, "opencode-test-data-" + process.pid)
 await fs.mkdir(dir, { recursive: true })
 afterAll(async () => {
   const { SessionExport } = await import("../src/kilocode/session-export") // kilocode_change

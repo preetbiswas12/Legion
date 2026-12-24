@@ -5,15 +5,15 @@ import os from "os"
 import path from "path"
 
 const root = path.join(import.meta.dir, "..", "..", "..")
-const wrapper = path.join(root, "bin", "kilo")
+const wrapper = path.join(root, "bin", "legion")
 const postinstall = path.join(root, "script", "postinstall.mjs")
 
 describe("npm install artifact behavior", () => {
   test("keeps the CLI wrapper contract", async () => {
     const text = await fs.readFile(wrapper, "utf8")
     expect(text.startsWith("#!/usr/bin/env node")).toBe(true)
-    expect(text).toContain("const envPath = process.env.kilocodecodecode_BIN_PATH")
-    expect(text).toContain('const base = "@legioncli-" + platform + "-" + arch')
+    expect(text).toContain("const envPath = process.env.KILO_BIN_PATH")
+    expect(text).toContain('const base = "@legioncli/cli-" + platform + "-" + arch')
     expect(text).toContain("function findBinary(startDir)")
   })
 
@@ -27,8 +27,9 @@ describe("npm install artifact behavior", () => {
 
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "kilo-postinstall-artifact-"))
     try {
-      const pkg = path.join(tmp, "node_modules", "@kilocode", "cli")
-      const native = path.join(tmp, "node_modules", "@kilocode", `cli-${process.platform}-${process.arch}`)
+      const pkg = path.join(tmp, "node_modules", "@legioncli", "cli")
+      const nativeName = `@legioncli/cli-${process.platform}-${process.arch}`
+      const native = path.join(tmp, "node_modules", "@legioncli", `cli-${process.platform}-${process.arch}`)
       const bin = path.join(native, "bin")
       await fs.mkdir(path.join(pkg, "bin"), { recursive: true })
       await fs.mkdir(path.join(bin, "tree-sitter"), { recursive: true })
@@ -38,16 +39,16 @@ describe("npm install artifact behavior", () => {
         path.join(pkg, "package.json"),
         JSON.stringify({
           optionalDependencies: {
-            [`@legioncli-${process.platform}-${process.arch}`]: "1.0.0",
+            [nativeName]: "1.0.0",
           },
         }),
       )
       await Bun.write(
         path.join(native, "package.json"),
-        JSON.stringify({ name: `@legioncli-${process.platform}-${process.arch}` }),
+        JSON.stringify({ name: nativeName }),
       )
       const binary = "#!/bin/sh\n# binary\nexit 0\n"
-      await Bun.write(path.join(bin, "kilo"), binary)
+      await Bun.write(path.join(bin, "legion"), binary)
       await Bun.write(path.join(bin, "kilo-sandbox-mutation-worker.js"), "worker")
       await Bun.write(path.join(bin, "tree-sitter", "tree-sitter.wasm"), "wasm")
       await Bun.write(path.join(bin, "console", "index.html"), "console")
@@ -55,7 +56,7 @@ describe("npm install artifact behavior", () => {
 
       const proc = Bun.spawn([node, path.join(pkg, "postinstall.mjs")], { cwd: pkg })
       expect(await proc.exited).toBe(0)
-      expect(await Bun.file(path.join(pkg, "bin", ".kilocodecodecode")).text()).toBe(binary)
+      expect(await Bun.file(path.join(pkg, "bin", ".legion")).text()).toBe(binary)
       expect(await Bun.file(path.join(pkg, "bin", "kilo-sandbox-mutation-worker.js")).text()).toBe("worker")
       expect(await Bun.file(path.join(pkg, "bin", "tree-sitter", "tree-sitter.wasm")).text()).toBe("wasm")
       expect(await Bun.file(path.join(pkg, "bin", "console", "index.html")).text()).toBe("console")
@@ -79,16 +80,15 @@ describe("npm install artifact behavior", () => {
       const prefix = path.join(tmp, "prefix")
       await fs.mkdir(bin, { recursive: true })
       await fs.mkdir(prefix, { recursive: true })
-      await fs.copyFile(wrapper, path.join(bin, "kilo"))
+      await fs.copyFile(wrapper, path.join(bin, "legion"))
       await Bun.write(
         path.join(pkg, "package.json"),
         JSON.stringify(
           {
-            name: "kilo-install-artifact-repro",
+            name: "legion-install-artifact-repro",
             version: "1.0.0",
             bin: {
-              kilo: "./bin/kilo",
-              kilocode: "./bin/kilo",
+              legion: "./bin/legion",
             },
           },
           null,
@@ -98,14 +98,14 @@ describe("npm install artifact behavior", () => {
 
       await $`npm install --prefix ${prefix} ${pkg} --no-package-lock --ignore-scripts --no-audit --no-fund`.quiet()
 
-      const commands = ["kilo", "kilocode"]
+      const commands = ["legion"]
       for (const name of commands) {
         const link = path.join(prefix, "node_modules", ".bin", name)
         const stat = await fs.lstat(link)
         expect(stat.isSymbolicLink() || stat.isFile()).toBe(true)
       }
 
-      const hidden = path.join(prefix, "node_modules", ".bin", ".kilocodecodecode")
+      const hidden = path.join(prefix, "node_modules", ".bin", ".legion")
       const exists = await fs
         .access(hidden)
         .then(() => true)

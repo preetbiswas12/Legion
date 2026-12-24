@@ -20,14 +20,14 @@ describe("kilo tui thread", () => {
     const pkg = path.join(root.path, "packages", "opencode")
     await fs.mkdir(pkg, { recursive: true })
 
-    const prev = process.env.kilocodecodecodecode_DEV_CWD
-    process.env.kilocodecodecodecode_DEV_CWD = root.path
+    const prev = process.env.KILO_DEV_CWD
+    process.env.KILO_DEV_CWD = root.path
     try {
       expect(resolveThreadDirectory(".", root.path, pkg)).toBe(root.path)
       expect(resolveThreadDirectory(undefined, root.path, pkg)).toBe(root.path)
     } finally {
-      if (prev === undefined) delete process.env.kilocodecodecodecode_DEV_CWD
-      else process.env.kilocodecodecodecode_DEV_CWD = prev
+      if (prev === undefined) delete process.env.KILO_DEV_CWD
+      else process.env.KILO_DEV_CWD = prev
     }
   })
 

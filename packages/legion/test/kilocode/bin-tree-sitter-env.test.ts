@@ -3,24 +3,24 @@ import { mkdir, mkdtemp, rm, writeFile } from "fs/promises"
 import { tmpdir } from "os"
 import { join } from "path"
 
-const script = join(import.meta.dir, "..", "..", "bin", "kilo")
+const script = join(import.meta.dir, "..", "..", "bin", "legion")
 const platform = process.platform === "win32" ? "windows" : process.platform
-const binary = platform === "windows" ? "kilo.exe" : "kilo"
+const binary = platform === "windows" ? "legion.exe" : "legion"
 
-describe("bin/kilo tree-sitter resources", () => {
+describe("bin/legion tree-sitter resources", () => {
   async function setup(root: string, nested: boolean) {
     const dir = nested
-      ? join(root, "node_modules", "@kilocode", `cli-${platform}-${process.arch}`, "bin")
-      : join(root, "node_modules", "@kilocode", "cli", "bin")
+      ? join(root, "node_modules", "@legioncli", `cli-${platform}-${process.arch}`, "bin")
+      : join(root, "node_modules", "@legioncli", "cli", "bin")
     const wasm = join(dir, "tree-sitter")
-    const bin = join(dir, nested ? binary : ".kilocodecodecode")
+    const bin = join(dir, nested ? binary : ".legion")
     const log = join(root, nested ? "nested-env.txt" : "cached-env.txt")
 
     await mkdir(wasm, { recursive: true })
     await writeFile(join(wasm, "tree-sitter.wasm"), "wasm")
     await writeFile(bin, "binary")
 
-    return { bin, log, wasm, wrapper: join(dir, "kilo") }
+    return { bin, log, wasm, wrapper: join(dir, "legion") }
   }
 
   async function run(root: string, bin: string | undefined, log: string, wrapper?: string, failCached?: boolean) {
@@ -34,8 +34,8 @@ const failCached = process.argv[3] === "true"
 const realpathSync = kiloFs.realpathSync
 kiloFs.realpathSync = (file) => file === __filename ? wrapper || process.cwd() : realpathSync(file)
 kiloChild.spawn = (target) => {
-  if (failCached && target.endsWith(".kilocodecodecode")) throw new Error("cached binary failed")
-  kiloFs.writeFileSync(log, process.env.kilocodecodecode_TREE_SITTER_WASM_DIR || "")
+  if (failCached && target.endsWith(".legion")) throw new Error("cached binary failed")
+  kiloFs.writeFileSync(log, process.env.KILO_TREE_SITTER_WASM_DIR || "")
   const child = new EventEmitter()
   child.kill = () => {}
   process.nextTick(() => child.emit("exit", 0))

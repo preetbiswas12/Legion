@@ -1,7 +1,10 @@
 // kilocode_change - new file
+import * as Log from "@opencode-ai/core/util/log"
 import * as path from "path"
 import { detectEmotions } from "@/kilocode/emotion"
 import type { LearningGraph } from "./graph"
+
+const log = Log.create({ service: "learning.distiller" })
 
 export interface ToolTrace {
   name: string
@@ -26,7 +29,9 @@ export type LlmDistiller = (input: {
   session: string
   prompt: string
   tools: ToolTrace[]
-}) => Promise<Array<{ kind: "pattern" | "fix" | "preference"; label: string; summary: string }>>
+}) => Promise<
+  Array<{ kind: "pattern" | "fix" | "preference"; label: string; summary: string; files?: string[] }>
+>
 
 let llmDistiller: LlmDistiller | undefined
 
@@ -76,6 +81,13 @@ export function extractTurnInsights(graph: LearningGraph, trace: TurnTrace): num
         summary: pref,
         scope: "project",
         weight: primary === "frustration" || primary === "anger" ? 2.5 : 1.5,
+      })
+      graph.proposeArtifact({
+        kind: "memory",
+        title: pref.slice(0, 120),
+        body: `User preference observed in a previous session: ${pref}`,
+        session: trace.session,
+        evidence: "preference",
       })
       count += 1
     }
@@ -132,10 +144,17 @@ export function extractTurnInsights(graph: LearningGraph, trace: TurnTrace): num
     // If an earlier error in this turn was followed by a successful edit/command, link Error -> Fix
     if (ok && errors.length > 0 && (file || tool.command)) {
       const fixLabel = file ? `Updated ${file}` : `Ran ${tool.command?.slice(0, 60)}`
+      const errorSummary = errors
+        .map((item) => normalizeError(item.tool.error ?? ""))
+        .filter((item) => item.length > 0)
+        .slice(0, 2)
+        .join("; ")
       const fixNode = graph.upsertNode({
         kind: "fix",
         label: fixLabel,
-        summary: `Resolved prior error via ${tool.name}${file ? ` in ${file}` : ""}`,
+        summary: errorSummary
+          ? `Resolved "${errorSummary}" via ${tool.name}${file ? ` in ${file}` : ""}`
+          : `Resolved prior error via ${tool.name}${file ? ` in ${file}` : ""}`,
         scope: "project",
         weight: 1.8,
       })
@@ -156,6 +175,16 @@ export function extractTurnInsights(graph: LearningGraph, trace: TurnTrace): num
           session: trace.session,
         })
       }
+      const action = file ? `${tool.name} updated ${file}` : `ran ${tool.command?.slice(0, 120) ?? tool.name}`
+      graph.proposeArtifact({
+        kind: "fix",
+        title: `Fix: ${(errorSummary || fixLabel).slice(0, 120)}`,
+        body: `Observed resolution: "${errorSummary || "prior error"}" was resolved by ${action}. This is a suggestion only and is never applied automatically.`,
+        files: file ? [file] : [],
+        session: trace.session,
+        evidence: "error->fix",
+      })
+      errors.length = 0
       count += 1
     }
   }
@@ -193,7 +222,10 @@ export async function maybeRunLlmDistiller(graph: LearningGraph, trace: TurnTrac
     session: trace.session,
     prompt: trace.prompt,
     tools: trace.tools,
-  }).catch(() => [])
+  }).catch((err) => {
+    log.warn("llm distiller failed", { err, session: trace.session })
+    return []
+  })
 
   for (const item of items) {
     graph.upsertNode({
@@ -202,6 +234,14 @@ export async function maybeRunLlmDistiller(graph: LearningGraph, trace: TurnTrac
       summary: item.summary,
       scope: "project",
       weight: 1.6,
+    })
+    graph.proposeArtifact({
+      kind: item.kind === "fix" ? "fix" : "memory",
+      title: item.label,
+      body: item.summary,
+      files: item.files?.map((file) => shortFile(trace.dir, file)).filter(Boolean),
+      session: trace.session,
+      evidence: "llm-distiller",
     })
   }
   return items.length

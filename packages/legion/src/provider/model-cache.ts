@@ -7,30 +7,6 @@ import { Auth } from "../auth"
 import type { Provider } from "@opencode-ai/core/models-dev"
 import * as Log from "@opencode-ai/core/util/log"
 
-type LegionModelsResult = { readonly models: Record<string, unknown>; readonly error?: string }
-
-export interface KiloModels {
-  readonly fetch: (options: {
-    token?: string
-    organizationId?: string
-    baseURL?: string
-  }) => Effect.Effect<LegionModelsResult, unknown>
-}
-
-export class LegionModelsService extends Context.Service<LegionModelsService, KiloModels>()(
-  "@legion/ModelCache/KiloModels",
-) {}
-
-export const LegionModelsLayer = Layer.succeed(
-  LegionModelsService,
-  LegionModelsService.of({
-    fetch: (options) =>
-      Effect.tryPromise({
-        try: () => KiloGateway.fetchModels(options), // kilocode_change
-        catch: () => "network-error",
-      }).pipe(Effect.map((result: { models: Record<string, unknown>; error?: string }) => ({ models: result.models, error: result.error }))),
-  }),
-)
 type Models = Provider["models"]
 type KiloOptions = {
   readonly token?: string
@@ -42,6 +18,27 @@ type Options = { -readonly [K in keyof KiloOptions]?: KiloOptions[K] } & {
   kilocodeOrganizationId?: string
   kilocodeToken?: string
 }
+type LegionModelsResult = { readonly models: Record<string, unknown>; readonly error?: string }
+
+export interface KiloModels {
+  readonly fetch: (options: Options) => Effect.Effect<LegionModelsResult, unknown>
+}
+
+export class LegionModelsService extends Context.Service<LegionModelsService, KiloModels>()(
+  "@legion/ModelCache/KiloModels",
+) {}
+
+export const LegionModelsLayer = Layer.succeed(
+  LegionModelsService,
+  LegionModelsService.of({
+    fetch: (options) =>
+      KiloGateway.fetchModels({
+        token: options.token ?? options.apiKey ?? options.kilocodeToken,
+        organizationId: options.organizationId ?? options.kilocodeOrganizationId,
+        baseURL: options.baseURL,
+      }),
+  }),
+)
 type Failure = NonNullable<LegionModelsResult["error"]>
 type Result = { readonly models: Models; readonly error?: Failure }
 type View = { models?: Models; timestamp?: number }
@@ -163,7 +160,7 @@ export const layer: Layer.Layer<
         }
 
         const json = yield* HttpClientResponse.schemaBodyJson(OpenAIModelsResponse)(response)
-        const models: Models = {}
+        const models: Record<string, Models[string]> = {}
         const items = json.data ?? []
         for (const item of items) {
           if (!item?.id) continue
@@ -260,14 +257,21 @@ export const layer: Layer.Layer<
       return options
     })
 
+    const asResult = (result: LegionModelsResult): Result => ({
+      models: result.models as Models,
+      error: result.error,
+    })
+
     const fetchModels = Effect.fn("ModelCache.fetchModels")(function* (providerID: string, options: Options) {
-      if (providerID === "legion") return yield* kilo.fetch(options)
+      if (providerID === "legion") return asResult(yield* kilo.fetch(options))
       if (providerID === "kilocode") {
-        return yield* KiloGateway.fetchModels({
-          token: options.apiKey,
-          organizationId: options.kilocodeOrganizationId,
-          baseURL: options.baseURL,
-        }).pipe(Effect.map((models) => ({ models })))
+        return asResult(
+          yield* KiloGateway.fetchModels({
+            token: options.apiKey,
+            organizationId: options.kilocodeOrganizationId,
+            baseURL: options.baseURL,
+          }),
+        )
       }
       if (providerID === "apertis") return yield* fetchApertisModels(options).pipe(Effect.map((models) => ({ models })))
 

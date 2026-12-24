@@ -147,6 +147,13 @@ jobs:
           KILO_TEST_PROFILE: ${{ runner.os == 'macOS' && github.event_name == 'pull_request' && 'darwin' || '' }} # kilocode_change
 
       # kilocode_change start
+      - name: Run learning benchmark gate
+        if: matrix.settings.run && runner.os == 'Linux'
+        working-directory: packages/legion
+        run: bun run bench:learning:gate
+      # kilocode_change end
+
+      # kilocode_change start
       - name: Run HttpApi exerciser gates
         if: matrix.settings.run && runner.os == 'Linux'
         working-directory: packages/legion

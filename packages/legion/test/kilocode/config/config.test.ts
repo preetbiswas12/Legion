@@ -208,7 +208,7 @@ describe("kilocode indexing config", () => {
     expect(KiloIndexing.input({ enabled: true }, { enabled: false }).enabled).toBe(true)
   })
 
-  test("creates missing project config as .kilo/legion.jsonc", async () => {
+  test("creates missing project config as .legion/legion.jsonc", async () => {
     await using tmp = await tmpdir({ git: true })
 
     await provideTestInstance({
@@ -218,8 +218,8 @@ describe("kilocode indexing config", () => {
       },
     })
 
-    expect(await Bun.file(path.join(tmp.path, ".kilo", "legion.jsonc")).exists()).toBe(true)
-    expect(await Bun.file(path.join(tmp.path, ".kilo", "legion.json")).exists()).toBe(false)
+    expect(await Bun.file(path.join(tmp.path, ".legion", "legion.jsonc")).exists()).toBe(true)
+    expect(await Bun.file(path.join(tmp.path, ".legion", "legion.json")).exists()).toBe(false)
   })
 
   test("accepts delete sentinels for indexing model overrides", () => {
@@ -414,7 +414,7 @@ describe("agent config", () => {
 })
 
 describe("project config directory precedence", () => {
-  test("prefers .kilo over legacy .kilocode and ignores .opencode", async () => {
+  test("prefers .legion over legacy .kilocode and ignores .opencode", async () => {
     await using tmp = await tmpdir()
     const entries = [
       {
@@ -437,7 +437,7 @@ describe("project config directory precedence", () => {
         names: ["shared", "legacy"],
       },
       {
-        root: ".kilo",
+        root: ".legion",
         source: "kilo",
         config: {
           username: "kilo",
@@ -515,10 +515,10 @@ describe("linked worktree config", () => {
     try {
       await Bun.write(path.join(worktree, "legion.json"), JSON.stringify({ model: "test/worktree" }))
       await Bun.write(
-        path.join(primary.path, ".kilo", "legion.jsonc"),
+        path.join(primary.path, ".legion", "legion.jsonc"),
         JSON.stringify({ username: "primary-dir", indexing: { enabled: true } }),
       )
-      await Bun.write(path.join(worktree, ".kilo", "legion.jsonc"), JSON.stringify({ username: "worktree-dir" }))
+      await Bun.write(path.join(worktree, ".legion", "legion.jsonc"), JSON.stringify({ username: "worktree-dir" }))
 
       const config = await provideTestInstance({ directory: worktree, fn: load })
 
@@ -546,8 +546,8 @@ describe("linked worktree config", () => {
         path.join(primary.path, "packages", ".kilocode", "legion.jsonc"),
         JSON.stringify({ snapshot: true, autoupdate: "notify", share: "disabled" }),
       )
-      await Bun.write(path.join(primary.path, "packages", ".kilo", "legion.jsonc"), JSON.stringify({ snapshot: false }))
-      await Bun.write(path.join(directory, ".kilo", "legion.jsonc"), JSON.stringify({ share: "manual" }))
+      await Bun.write(path.join(primary.path, "packages", ".legion", "legion.jsonc"), JSON.stringify({ snapshot: false }))
+      await Bun.write(path.join(directory, ".legion", "legion.jsonc"), JSON.stringify({ share: "manual" }))
 
       const config = await provideTestInstance({ directory, fn: load })
 
@@ -565,7 +565,7 @@ describe("linked worktree config", () => {
     await using explicit = await tmpdir()
     const worktree = path.join(path.dirname(primary.path), `${path.basename(primary.path)}-config-explicit`)
     await $`git worktree add -b config-explicit-worktree ${worktree}`.cwd(primary.path).quiet()
-    await Bun.write(path.join(primary.path, ".kilo", "legion.jsonc"), JSON.stringify({ username: "primary-dir" }))
+    await Bun.write(path.join(primary.path, ".legion", "legion.jsonc"), JSON.stringify({ username: "primary-dir" }))
     await Bun.write(path.join(explicit.path, "legion.jsonc"), JSON.stringify({ username: "explicit-dir" }))
     const previous = process.env["LEGION_CONFIG_DIR"]
     process.env["LEGION_CONFIG_DIR"] = explicit.path

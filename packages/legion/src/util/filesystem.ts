@@ -1,4 +1,4 @@
-import { chmod, mkdir, readFile, rename, stat as statFile, writeFile } from "fs/promises" // kilocode_change
+import { chmod, mkdir, readFile, rename, rm, stat as statFile, writeFile } from "fs/promises" // kilocode_change
 import { createWriteStream, existsSync, statSync } from "fs"
 import { realpathSync } from "fs"
 // kilocode_change start - harden containment checks
@@ -77,6 +77,19 @@ export async function write(p: string, content: string | Buffer | Uint8Array, mo
   } catch (e) {
     if (isEnoent(e)) {
       await mkdir(dirname(p), { recursive: true })
+      await doWrite()
+      return
+    }
+    // Windows: rename fails with EPERM when the destination already exists.
+    // Unlink the destination and retry.
+    if (
+      process.platform === "win32" &&
+      typeof e === "object" &&
+      e !== null &&
+      "code" in e &&
+      (e as { code: string }).code === "EPERM"
+    ) {
+      await rm(p, { force: true })
       await doWrite()
       return
     }

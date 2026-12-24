@@ -62,14 +62,14 @@ async function writeConfig(dir: string, config: unknown) {
   await Filesystem.write(path.join(dir, "legion.json"), JSON.stringify(config, null, 2))
 }
 
-test("project config update creates .kilocodecode/legion.jsonc and reloads it", async () => {
+test("project config update creates .legion/legion.jsonc and reloads it", async () => {
   await using tmp = await tmpdir()
   await provideTestInstance({
     directory: tmp.path,
     fn: async () => {
       await save({ model: "updated/model" } as any)
 
-      const written = await Filesystem.readJson<{ model: string }>(path.join(tmp.path, ".kilocodecode", "legion.jsonc"))
+      const written = await Filesystem.readJson<{ model: string }>(path.join(tmp.path, ".legion", "legion.jsonc"))
       expect(written.model).toBe("updated/model")
 
       const loaded = await load()
@@ -85,7 +85,7 @@ test("project config update skips empty delete-only writes when no config exists
     fn: async () => {
       await save({ provider: { missing: null } } as any)
 
-      await expect(fs.access(path.join(tmp.path, ".kilocodecode", "legion.jsonc"))).rejects.toThrow()
+      await expect(fs.access(path.join(tmp.path, ".legion", "legion.jsonc"))).rejects.toThrow()
     },
   })
 })
@@ -106,12 +106,12 @@ test("project config update prefers existing root legion.json", async () => {
   })
 })
 
-test("project config update patches ancestor .kilocodecode/legion.json from nested directory", async () => {
+test("project config update patches ancestor .legion/legion.json from nested directory", async () => {
   await using tmp = await tmpdir()
   const child = path.join(tmp.path, "nested", "workspace")
   await fs.mkdir(child, { recursive: true })
-  await fs.mkdir(path.join(tmp.path, ".kilocodecode"), { recursive: true })
-  await writeConfig(path.join(tmp.path, ".kilocodecode"), { username: "alice" })
+  await fs.mkdir(path.join(tmp.path, ".legion"), { recursive: true })
+  await writeConfig(path.join(tmp.path, ".legion"), { username: "alice" })
 
   await provideTestInstance({
     directory: child,
@@ -119,11 +119,11 @@ test("project config update patches ancestor .kilocodecode/legion.json from nest
       await save({ model: "updated/model" } as any)
 
       const merged = await Filesystem.readJson<{ model: string; username: string }>(
-        path.join(tmp.path, ".kilocodecode", "legion.json"),
+        path.join(tmp.path, ".legion", "legion.json"),
       )
       expect(merged.model).toBe("updated/model")
       expect(merged.username).toBe("alice")
-      await expect(fs.access(path.join(child, ".kilocodecode", "legion.json"))).rejects.toThrow()
+      await expect(fs.access(path.join(child, ".legion", "legion.json"))).rejects.toThrow()
     },
   })
 })

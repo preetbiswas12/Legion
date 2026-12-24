@@ -7,39 +7,39 @@ export namespace KilocodePaths {
 
   /**
    * Get the platform-specific VSCode global storage path for Legion extension.
-   * - macOS: ~/Library/Application Support/Code/User/globalStorage/Legioncode.legion-code
-   * - Windows: %APPDATA%/Code/User/globalStorage/Legioncode.legion-code
-   * - Linux: ~/.config/Code/User/globalStorage/Legioncode.legion-code
+   * - macOS: ~/Library/Application Support/Code/User/globalStorage/kilocode.kilo-code
+   * - Windows: %APPDATA%/Code/User/globalStorage/kilocode.kilo-code
+   * - Linux: ~/.config/Code/User/globalStorage/kilocode.kilo-code
    */
   export function vscodeGlobalStorage(): string {
     const home = os.homedir()
     switch (process.platform) {
       case "darwin":
-        return path.join(home, "Library", "Application Support", "Code", "User", "globalStorage", "Legioncode.legion-code")
+        return path.join(home, "Library", "Application Support", "Code", "User", "globalStorage", "kilocode.kilo-code")
       case "win32":
         return path.join(
           process.env.APPDATA || path.join(home, "AppData", "Roaming"),
           "Code",
           "User",
           "globalStorage",
-          "Legioncode.legion-code",
+          "kilocode.kilo-code",
         )
       default:
-        return path.join(home, ".config", "Code", "User", "globalStorage", "Legioncode.legion-code")
+        return path.join(home, ".config", "Code", "User", "globalStorage", "kilocode.kilo-code")
     }
   }
 
-  /** Global Legion directories in user home: ~/.Legioncode and ~/.legion (legacy first, .legion wins later) */
+  /** Global Legion directories in user home: ~/.kilocode and ~/.legion (legacy first, .legion wins later) */
   export function globalDirs(): string[] {
-    return [path.join(home(), ".Legioncode"), path.join(home(), ".legion")]
+    return [path.join(home(), ".kilocode"), path.join(home(), ".legion")]
   }
 
   /**
    * Discover Legion directories containing skills.
-   * Returns parent directories (.Legioncode/ and .legion/) for glob pattern "skills/[*]/SKILL.md".
+   * Returns parent directories (.kilocode/ and .legion/) for glob pattern "skills/[*]/SKILL.md".
    *
-   * - Walks up from projectDir to worktreeRoot for .Legioncode/ and .legion/
-   * - Includes global ~/.Legioncode/ and ~/.legion/
+   * - Walks up from projectDir to worktreeRoot for .kilocode/ and .legion/
+   * - Includes global ~/.kilocode/ and ~/.legion/
    * - Includes VSCode extension global storage
    *
    * Does NOT copy/migrate skills - just provides paths for discovery.
@@ -54,7 +54,7 @@ export namespace KilocodePaths {
     const directories: string[] = []
 
     if (!opts.skipGlobalPaths) {
-      // 1. Global ~/.Legioncode/ and ~/.legion/ (loaded first so project-level overrides)
+      // 1. Global ~/.kilocode/ and ~/.legion/ (loaded first so project-level overrides)
       for (const global of globalDirs()) {
         const globalSkills = path.join(global, "skills")
         if (!(await Filesystem.isDir(globalSkills))) continue
@@ -69,11 +69,11 @@ export namespace KilocodePaths {
       }
     }
 
-    // 3. Walk up from project dir to worktree root for .Legioncode/ and .legion/
+    // 3. Walk up from project dir to worktree root for .kilocode/ and .legion/
     // Returns parent directories (not skills/) because
     // the glob pattern "skills/[*]/SKILL.md" is applied from the parent
     // Loaded last so project-level skills take precedence over global
-    for (const target of [".Legioncode", ".legion"] as const) {
+    for (const target of [".kilocode", ".legion"] as const) {
       const projectDirs = await Array.fromAsync(
         Filesystem.up({
           targets: [target],

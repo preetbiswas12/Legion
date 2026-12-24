@@ -20,7 +20,7 @@ export function DialogStatus() {
   const enabledFormatters = createMemo(() => sync.data.formatter.filter((f) => f.enabled))
   // kilocode_change start - live self-learning stats in status/stats dialog
   const [learning] = createResource(
-    () => project.instance.path().directory || process.cwd(),
+    () => project.instance.path().worktree || project.instance.path().directory || process.cwd(),
     (dir) => LegionLearning.stats(dir).catch(() => undefined),
   )
   // kilocode_change end

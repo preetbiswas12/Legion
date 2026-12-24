@@ -1,4 +1,4 @@
-import { Effect, Layer } from "effect"
+import { Effect, Layer, Option } from "effect"
 import { Config } from "./src/config/config"
 import { AppFileSystem } from "@opencode-ai/core/filesystem"
 import { Env } from "./src/env"
@@ -18,8 +18,8 @@ const infra = CrossSpawnSpawner.defaultLayer.pipe(
 )
 
 const emptyAccount = Layer.mock(Account.Service)({
-  active: () => Effect.succeed(undefined),
-  activeOrg: () => Effect.succeed(undefined),
+  active: () => Effect.succeed(Option.none()),
+  activeOrg: () => Effect.succeed(Option.none()),
 })
 
 const emptyAuth = Layer.mock(Auth.Service)({
@@ -29,7 +29,7 @@ const emptyAuth = Layer.mock(Auth.Service)({
 const noopNpm = Layer.mock(Npm.Service)({
   install: () => Effect.void,
   add: () => Effect.die("not implemented"),
-  which: () => Effect.succeed(undefined),
+  which: () => Effect.succeed(Option.none()),
 })
 
 const unexpectedHttp = HttpClient.make((request) =>

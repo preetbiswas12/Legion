@@ -12,7 +12,7 @@ type Command = {
   cwd?: string
 }
 
-const names = new Set(["legion", "Legioncode"])
+const names = new Set(["legion", "kilocode"])
 const self = command()
 
 function clean(input: string[]) {

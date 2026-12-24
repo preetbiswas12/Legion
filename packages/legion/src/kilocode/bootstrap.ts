@@ -56,7 +56,8 @@ export namespace KilocodeBootstrap {
         // kilocode_change start - self-learning agent harness bootstrap
         LegionLearning.init(
           (cb) => Bus.subscribeAll(cb),
-          () => Instance.directory,
+          () => Instance.worktree,
+          Instance.worktree,
         )
         // kilocode_change end
         yield* EffectBridge.fromPromise(() =>

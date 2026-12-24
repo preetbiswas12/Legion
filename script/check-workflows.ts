@@ -41,6 +41,7 @@ const active = new Set([
   "nix-eval.yml",
   "nix-hashes.yml",
   "npm.yml",
+  "render-legion-film.yml",
   "smoke-test.yml",
   "test.yml",
   "typecheck.yml",

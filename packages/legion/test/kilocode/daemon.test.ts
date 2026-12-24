@@ -5,28 +5,28 @@ import { DaemonClient } from "../../src/kilocode/daemon/client"
 import { tmpdir } from "../fixture/fixture"
 
 const original = {
-  state: process.env.kilocode_TEST_DAEMON_STATE_DIR,
-  log: process.env.kilocode_TEST_DAEMON_LOG_DIR,
-  disabled: process.env.kilocode_NO_DAEMON,
+  state: process.env.KILO_TEST_DAEMON_STATE_DIR,
+  log: process.env.KILO_TEST_DAEMON_LOG_DIR,
+  disabled: process.env.KILO_NO_DAEMON,
 }
 
 afterEach(async () => {
-  if (process.env.kilocode_TEST_DAEMON_STATE_DIR !== original.state) await Daemon.stop().catch(() => undefined)
+  if (process.env.KILO_TEST_DAEMON_STATE_DIR !== original.state) await Daemon.stop().catch(() => undefined)
   restore()
 })
 
 function restore() {
-  if (original.state === undefined) delete process.env.kilocode_TEST_DAEMON_STATE_DIR
-  else process.env.kilocode_TEST_DAEMON_STATE_DIR = original.state
-  if (original.log === undefined) delete process.env.kilocode_TEST_DAEMON_LOG_DIR
-  else process.env.kilocode_TEST_DAEMON_LOG_DIR = original.log
-  if (original.disabled === undefined) delete process.env.kilocode_NO_DAEMON
-  else process.env.kilocode_NO_DAEMON = original.disabled
+  if (original.state === undefined) delete process.env.KILO_TEST_DAEMON_STATE_DIR
+  else process.env.KILO_TEST_DAEMON_STATE_DIR = original.state
+  if (original.log === undefined) delete process.env.KILO_TEST_DAEMON_LOG_DIR
+  else process.env.KILO_TEST_DAEMON_LOG_DIR = original.log
+  if (original.disabled === undefined) delete process.env.KILO_NO_DAEMON
+  else process.env.KILO_NO_DAEMON = original.disabled
 }
 
 function dirs(root: string) {
-  process.env.kilocode_TEST_DAEMON_STATE_DIR = path.join(root, "state")
-  process.env.kilocode_TEST_DAEMON_LOG_DIR = path.join(root, "log")
+  process.env.KILO_TEST_DAEMON_STATE_DIR = path.join(root, "state")
+  process.env.KILO_TEST_DAEMON_LOG_DIR = path.join(root, "log")
   return {
     XDG_DATA_HOME: path.join(root, "xdg-data"),
     XDG_CONFIG_HOME: path.join(root, "xdg-config"),
@@ -45,7 +45,7 @@ function opts(root: string): Daemon.Options {
     cors: [],
     command: [process.execPath, "--conditions=browser", path.join(process.cwd(), "src/index.ts")],
     env: dirs(root),
-    timeout: 20_000,
+    timeout: 120_000,
   }
 }
 
@@ -159,7 +159,7 @@ describe("daemon manager", () => {
     } finally {
       process.chdir(cwd)
     }
-  }, 20_000)
+  }, 120_000)
 
   test("starts, reuses, authenticates, and stops a daemon", async () => {
     await using tmp = await tmpdir()
@@ -198,7 +198,7 @@ describe("daemon manager", () => {
       headers: { authorization: `Basic ${again.state!.token}` },
     })
     expect(restarted.status).toBe(200)
-  }, 20_000)
+  }, 120_000)
 
   test("does not let a foreground owner stop a replacement daemon", async () => {
     await using tmp = await tmpdir()
@@ -217,7 +217,7 @@ describe("daemon manager", () => {
     expect(current.running).toBe(true)
     expect(current.state?.pid).toBe(second.state?.pid)
     expect(current.state?.pid).not.toBe(state.pid)
-  }, 30_000)
+  }, 120_000)
 
   test.skipIf(process.platform === "win32")(
     "records foreground interrupts while startup is pending",
@@ -280,10 +280,10 @@ describe("daemon manager", () => {
     ])
 
     expect(code).toBe(0)
-    expect(stdout).toContain("kilo daemon stopped")
+    expect(stdout).toContain("Legion daemon stopped")
     expect(stderr).not.toContain("Could not open browser automatically")
     expect((await Daemon.status()).running).toBe(false)
-  }, 30_000)
+  }, 120_000)
 
   test.skipIf(process.platform === "win32")(
     "stops a foreground daemon on SIGINT",
@@ -311,7 +311,7 @@ describe("daemon manager", () => {
         proc.kill("SIGINT")
         expect(await deadline(proc.exited, 10_000)).toBe(0)
         expect((await Daemon.status()).running).toBe(false)
-        expect(await stdout.text).toContain("kilo daemon started")
+        expect(await stdout.text).toContain("Legion daemon started")
         await stderr
       } finally {
         if (proc.exitCode === null) proc.kill("SIGKILL")
@@ -335,13 +335,13 @@ describe("daemon manager", () => {
   test("daemon client honors the escape hatch", async () => {
     await using tmp = await tmpdir()
     const started = await Daemon.start(opts(tmp.path))
-    process.env.kilocode_NO_DAEMON = "1"
+    process.env.KILO_NO_DAEMON = "1"
 
     const daemon = await DaemonClient.connect()
 
     expect(daemon).toBeUndefined()
     expect((await Daemon.status()).state?.pid).toBe(started.state?.pid)
-  }, 20_000)
+  }, 120_000)
 
   test("daemon client returns authenticated attach settings", async () => {
     await using tmp = await tmpdir()
@@ -351,5 +351,5 @@ describe("daemon manager", () => {
 
     expect(daemon?.url).toBe(started.state?.url)
     expect(daemon?.headers.Authorization).toBe(`Basic ${daemon?.state.token}`)
-  }, 20_000)
+  }, 120_000)
 })

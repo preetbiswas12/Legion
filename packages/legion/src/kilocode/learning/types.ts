@@ -12,6 +12,8 @@ export type EdgeKind =
 
 export type Scope = "project" | "session"
 
+export type OutcomeStatus = "success" | "failure" | "partial"
+
 export interface GraphNode {
   id: string
   kind: NodeKind
@@ -24,6 +26,9 @@ export interface GraphNode {
   created: number
   updated: number
   meta?: Record<string, string | number | boolean>
+  uses?: number
+  wins?: number
+  losses?: number
 }
 
 export interface GraphEdge {
@@ -45,13 +50,72 @@ export interface ToolStat {
   lastError?: string
 }
 
+export type ArtifactKind = "memory" | "skill" | "fix"
+
+export type ArtifactStatus = "pending" | "approved" | "rejected"
+
+export interface LearnedArtifact {
+  id: string
+  kind: ArtifactKind
+  title: string
+  body: string
+  files: string[]
+  status: ArtifactStatus
+  session?: string
+  evidence?: string
+  decidedBy?: string
+  created: number
+  updated: number
+  decidedAt?: number
+}
+
+export interface ArtifactSummary {
+  pending: number
+  approved: number
+  rejected: number
+}
+
 export interface LearningGraphData {
   version: number
   project: string
   nodes: Record<string, GraphNode>
   edges: GraphEdge[]
   tools: Record<string, ToolStat>
+  outcomes: OutcomeRecord[]
+  artifacts: Record<string, LearnedArtifact>
+  verifiedAt: number
   updated: number
+}
+
+export interface VerifyResult {
+  checked: number
+  present: number
+  missing: number
+}
+
+export interface ConsolidationResult {
+  merged: number
+  pruned: number
+  edgesDeduped: number
+}
+
+export interface OutcomeRecord {
+  session: string
+  at: number
+  status: OutcomeStatus
+  reason?: string
+  retrieved: string[]
+  toolCalls: number
+  toolErrors: number
+}
+
+export interface OutcomeSummary {
+  total: number
+  success: number
+  failure: number
+  partial: number
+  successRate: number
+  credited: number
 }
 
 export interface ScoredNode {
@@ -80,5 +144,8 @@ export interface LearningStats {
   toolCount: number
   topNodes: GraphNode[]
   weakTools: ToolStat[]
+  outcomes: OutcomeSummary
+  artifacts: ArtifactSummary
+  staleNodes: number
   updated: number
 }

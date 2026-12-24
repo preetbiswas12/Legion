@@ -92,7 +92,7 @@ describe("config overlay routes", () => {
     expect(Object.hasOwn(patched, "prototype")).toBe(false)
   })
 
-  test("prefers .kilocodecodecode over legacy .kilocodecodecodecode and ignores .opencode in project overlays", async () => {
+  test("prefers .legion over legacy .kilocode and ignores .opencode in project overlays", async () => {
     await using project = await tmpdir()
     const entries = [
       {
@@ -101,12 +101,12 @@ describe("config overlay routes", () => {
         value: { username: "opencode", model: "test/opencode", small_model: "test/opencode" },
       },
       {
-        root: ".kilocodecodecodecode",
+        root: ".kilocode",
         source: "kilocode",
         value: { username: "kilocode", model: "test/kilocode" },
       },
       {
-        root: ".kilocodecodecode",
+        root: ".legion",
         source: "kilo",
         value: { username: "kilo" },
       },
@@ -141,7 +141,7 @@ describe("config overlay routes", () => {
       prompt: "kilo agent prompt",
     })
     expect(body.project.agent?.["opencode-only"]).toBeUndefined()
-    expect(body.targets.project).toBe(path.join(project.path, ".kilocodecodecode", "legion.json"))
+    expect(body.targets.project).toBe(path.join(project.path, ".legion", "legion.json"))
   })
 
   test.serial("marks global values inherited in project scope", async () => {
@@ -236,7 +236,7 @@ describe("config overlay routes", () => {
     expect(body.fields["indexing.ollama.baseUrl"].value).toBeUndefined()
   })
 
-  test.serial("writes project indexing overrides to .kilocodecodecode/legion.jsonc", async () => {
+  test.serial("writes project indexing overrides to .legion/legion.jsonc", async () => {
     await using global = await tmpdir()
     await using project = await tmpdir()
     await setGlobal(global.path, { indexing: { enabled: true, provider: "openai" } })
@@ -252,11 +252,11 @@ describe("config overlay routes", () => {
       }),
     )
 
-    const file = path.join(project.path, ".kilocodecodecode", "legion.jsonc")
+    const file = path.join(project.path, ".legion", "legion.jsonc")
     const saved = (await Bun.file(file).json()) as { indexing: Record<string, unknown> }
     const body = await json<Overlay>(await req(project.path, "/config/overlay?scope=project"))
 
-    expect(await Bun.file(path.join(project.path, ".kilocodecodecode", "legion.json")).exists()).toBe(false)
+    expect(await Bun.file(path.join(project.path, ".legion", "legion.json")).exists()).toBe(false)
     expect(saved.indexing).toEqual({
       enabled: false,
       provider: "ollama",
@@ -304,7 +304,7 @@ describe("config overlay routes", () => {
       }),
     )
 
-    const saved = (await Bun.file(path.join(project.path, ".kilocodecodecode", "legion.jsonc")).json()) as {
+    const saved = (await Bun.file(path.join(project.path, ".legion", "legion.jsonc")).json()) as {
       mcp: Record<string, unknown>
     }
     expect(Object.keys(saved.mcp)).toEqual(["local"])
@@ -325,7 +325,7 @@ describe("config overlay routes", () => {
       }),
     )
 
-    const saved = (await Bun.file(path.join(project.path, ".kilocodecodecode", "legion.jsonc")).json()) as {
+    const saved = (await Bun.file(path.join(project.path, ".legion", "legion.jsonc")).json()) as {
       mcp: Record<string, unknown>
     }
     expect(saved.mcp).toEqual({ shared: { enabled: false } })

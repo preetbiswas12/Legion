@@ -126,7 +126,7 @@ describe("ConfigProtection.isRequest", () => {
   test("returns true for edit targeting relative config path via patterns", () => {
     const result = ConfigProtection.isRequest({
       permission: "edit",
-      patterns: [".kilocodecodecode/command/foo.md"],
+      patterns: [".legion/command/foo.md"],
     })
     expect(result).toBe(true)
   })
@@ -134,7 +134,7 @@ describe("ConfigProtection.isRequest", () => {
   test("returns false for edit targeting excluded subdir (plans)", () => {
     const result = ConfigProtection.isRequest({
       permission: "edit",
-      patterns: [".kilocodecodecode/plans/plan.md"],
+      patterns: [".legion/plans/plan.md"],
     })
     expect(result).toBe(false)
   })
@@ -142,7 +142,7 @@ describe("ConfigProtection.isRequest", () => {
   test("returns false for read permission", () => {
     const result = ConfigProtection.isRequest({
       permission: "read",
-      patterns: [".kilocodecodecode/config.json"],
+      patterns: [".legion/config.json"],
     })
     expect(result).toBe(false)
   })
