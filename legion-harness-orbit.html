@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legion CLI — Learning Harness Orbit</title>
+<style>
+  :root{--bg:#050609;--panel:#0b0d14;--border:#1f2a44;--text:#e8ecf5;--accent:#6366f1;--accent2:#22d3ee;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b;--muted:#6b7280}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  body{padding:0}
+  #field{position:fixed;inset:0;z-index:-1;overflow:hidden}#field canvas{position:absolute;inset:0;width:100%;height:100%}
+  .shell{position:relative;z-index:10;height:100vh;display:flex;flex-direction:column}
+  .bar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border);background:rgba(11,13,20,0.55);backdrop-filter:blur(10px);z-index:30}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.4px;color:var(--ink)}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .brand b{color:var(--accent2)}
+  .status-row{display:flex;align-items:center;gap:12px}
+  .pill{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(17,20,28,0.7);color:var(--muted);font-size:12px}
+  .pill .led{width:7px;height:7px;border-radius:50%;background:#374151}
+  .pill.ok .led{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .pill.bad .led{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+  .pill.warn .led{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+  .pill.neutral .led{background:#8b5cf6;box-shadow:0 0 10px #8b5cf6}
+  .main{flex:1;display:grid;grid-template-columns:360px 1fr;overflow:hidden}
+  .sidebar{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;padding:22px}
+  .canvas-wrap{position:relative;overflow:hidden}canvas#orbit{display:block;width:100%;height:100vh}
+  .section{margin-bottom:18px}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .sec-head .tag{padding:2px 8px;border-radius:6px;background:#161b26;border:1px solid var(--border);font-size:9px;color:#93a1b8}
+  h3{font-size:16px;color:var(--ink);margin-bottom:6px;letter-spacing:-0.2px}
+  p.sub{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+  .metric{background:rgba(22,25,34,0.5);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .metric .num{font-size:19px;font-weight:800;color:var(--ink);min-width:34px}
+  .metric .lbl{font-size:11.5px;color:var(--muted);flex:1}
+  .node-list{display:flex;flex-direction:column;gap:7px}
+  .node-item{display:flex;align-items:center;gap:9px;padding:9px;border-radius:9px;background:#11141c;border:1px solid #1c2331;cursor:pointer;transition:all .18s}
+  .node-item:hover{border-color:var(--accent);background:#161a28}
+  .node-item.sel{border-color:var(--accent2);background:#141b2e;box-shadow:0 0 0 1px var(--accent2)}
+  .node-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .node-info{flex:1;min-width:0}
+  .node-name{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node-sum{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .node-meta{font-size:9.5px;color:var(--muted);font-family:ui-monospace,Monospace}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--muted);font-size:9px;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--border)}
+  td{padding:7px 8px;border-top:1px solid #1c2331;vertical-align:top}
+  tr:hover td{background:#141824}
+  .chip{display:inline-block;font-size:9px;padding:2px 7px;border-radius:999px;border:1px solid;color:#fff;font-weight:700;letter-spacing:0.3px}
+  .chip.ok{background:#14532d;color:var(--ok);border-color:var(--ok)}
+  .chip.bad{background:#7f1d1d;color:var(--bad);border-color:var(--bad)}
+  .chip.warn{background:#451a03;color:var(--warn);border-color:var(--warn)}
+  .chip.neutral{background:#334155;color:#cbd5e1;border-color:#334155}
+  .mono{font-family:ui-monospace,Monospace;font-size:11px}
+  #labels{position:absolute;inset:0;pointer-events:none;z-index:25}
+  .label{position:absolute;pointer-events:none;font-size:11px;color:var(--ink);padding:5px 10px;border-radius:8px;background:rgba(8,10,16,0.92);border:1px solid var(--border);white-space:nowrap;transform:translate(-50%,-105%);opacity:0;transition:opacity .18s;backdrop-filter:blur(8px);z-index:26}
+  .label.show{opacity:1}
+  .empty{color:var(--muted);font-size:13px;padding:44px;text-align:center}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#0b0d14}::-webkit-scrollbar-thumb{background:#232a3a;border-radius:4px}
+  .hint{font-size:11px;color:var(--muted);margin-top:6px}
+  .src-line{font-size:11px;color:#94a3b8;font-family:ui-monospace,Monospace;margin-top:3px;word-break:break-all}
+</style>
+</head>
+<body>
+
+<canvas id="field"></canvas>
+
+<div class="shell">
+  <div class="bar">
+    <div class="brand"><div class="dot"></div><span>Legion CLI</span><span style="color:var(--accent2)">&#8226; Learning Harness</span><span style="color:var(--muted);font-weight:500;font-size:12px">&#8226; orbit view</span></div>
+    <div class="status-row"><div class="pill ok" id="pillHarness"><div class="led"></div>Harness active</div><div class="pill neutral" id="pillStore"><div class="led"></div>Store: sqlite</div><div class="pill warn" id="pillArtifacts"><div class="led"></div>Artifacts: 0 pending</div><div class="pill ok" id="pillData"><div class="led"></div>Data: <span id="dataCount">0</span> nodes</div></div>
+    <div id="errorToast" style="position:absolute;top:60px;left:24px;right:24px;background:#7f1d1d;color:#fff;padding:10px 14px;border-radius:8px;z-index:40;display:none;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,0.4)"></div>
+  </div>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="section"><div class="sec-head"><span>Project</span><span class="tag">live</span></div><h3 id="projName">&#8212;</h3><div class="src-line" id="projPath"></div><div class="metric"><div class="num" id="mNodes">&#8212;</div><div class="lbl">Graph nodes</div></div><div class="metric"><div class="num" id="mEdges">&#8212;</div><div class="lbl">Graph edges</div></div><div class="metric"><div class="num" id="mOutcomes">&#8212;</div><div class="lbl">Session outcomes</div></div><div class="metric"><div class="num" id="mArtifacts">&#8212;</div><div class="lbl">Learned artifacts</div></div><div class="metric"><div class="num" id="mTools">&#8212;</div><div class="lbl">Tracked tools</div></div></div>
+
+      <div class="section"><div class="sec-head"><span>Orbit nodes</span><span id="nodeCount">0</span></div><div class="node-list" id="nodeList"></div></div>
+
+      <div class="section"><div class="sec-head"><span>Session outcomes</span></div><table id="outTable"><thead><tr><th style="width:24%">Session</th><th style="width:14%">Status</th><th style="width:14%">Retrieved</th><th style="width:18%">Tool calls</th><th>Reason</th></tr></thead><tbody></tbody></table></div>
+
+      <div class="section"><div class="sec-head"><span>Learned artifacts</span></div><table id="artTable"><thead><tr><th style="width:30%">Title</th><th style="width:16%">Kind</th><th style="width:20%">Status</th><th>Files</th></tr></thead><tbody></tbody></table></div>
+
+      <p class="hint">Nodes orbit by kind. Edge thickness = hit count. Click a node to focus.</p>
+    </aside>
+
+    <div class="canvas-wrap"><canvas id="orbit"></canvas><div id="labels"></div></div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  project: "C:\\Users\\preet\\Downloads\\bigbang\\kilocode\\packages\\legion",
+  projectName: "legion",
+  snapshot: false,
+  updated: 1797660840621,
+  experimental: { sandbox: true, sandbox_restrict_network: true },
+  indexing: { enabled: false, provider: "ollama", ollamaBaseUrl: "http://127.0.0.1:11434" },
+  mcp: { local: { enabled: true }, shared: { enabled: false } },
+  permission: { edit: { "*": "ask" } },
+  nodes: {
+    n_err_ctx: { id: "n_err_ctx", kind: "error", label: "ContextOverflowError", summary: "FUNCTION_PAYLOAD_TOO_LARGE on 4MB compaction turn", scope: "session", session: "ses_001", weight: 0.92, hits: 14, created: 1797574440621, updated: 1797660840621, uses: 8, wins: 3, losses: 5, meta: { file: "src/kilocode/session/compaction.ts" } },
+    n_err_tool: { id: "n_err_tool", kind: "error", label: "bash timeout", summary: "Command timeout exceeded 30s sandbox limit", scope: "session", session: "ses_004", weight: 0.61, hits: 6, created: 1797376040621, updated: 1797462440621, uses: 4, wins: 1, losses: 3, meta: { file: "src/kilocode/sandbox/policy.ts" } },
+    n_fix_compact: { id: "n_fix_compact", kind: "fix", label: "Strip media + compact tool outputs", summary: "KiloCompactionPayloadRecovery strips completed tool outputs & media after payload error", scope: "session", session: "ses_002", weight: 0.88, hits: 11, created: 1797660840621, updated: 1797747240621, uses: 9, wins: 7, losses: 2, meta: { file: "src/kilocode/session/compaction-payload-recovery.ts" } },
+    n_fix_daemon: { id: "n_fix_daemon", kind: "fix", label: "Daemon banner rebrand", summary: "serve.ts banner changed kilo&#8594;legion; daemon.ts line() matcher updated", scope: "project", session: "ses_003", weight: 0.74, hits: 7, created: 1797462440621, updated: 1797548840621, uses: 6, wins: 5, losses: 1, meta: { file: "src/cli/cmd/serve.ts" } },
+    n_pref_bash: { id: "n_pref_bash", kind: "preference", label: "Prefer bash rg over glob", summary: "User: 'always use bash rg instead of glob for code search'", scope: "project", session: "ses_001", weight: 0.69, hits: 9, created: 1797289640621, updated: 1797660840621, uses: 7, wins: 7, losses: 0, meta: { file: "src/kilocode/session/processor.ts" } },
+    n_pref_snapshot: { id: "n_pref_snapshot", kind: "preference", label: "Snapshot disabled globally", summary: ".legion/legion.jsonc has snapshot:false", scope: "project", weight: 0.41, hits: 3, created: 1797116840621, updated: 1797116840621, uses: 3, wins: 3, losses: 0, meta: { file: "C:\\Users\\preet\\.legion\\legion.jsonc" } },
+    n_file_harness: { id: "n_file_harness", kind: "file", label: "src/kilocode/learning/harness.ts", summary: "AgentHarness captures turn traces, classifies outcomes, stores to SQLite", scope: "project", weight: 0.77, hits: 22, created: 1797289640621, updated: 1797747240621, uses: 14, wins: 12, losses: 2 },
+    n_file_graph: { id: "n_file_graph", kind: "file", label: "src/kilocode/learning/graph.ts", summary: "LearningGraph: verify, consolidate, weighted node scoring", scope: "project", weight: 0.73, hits: 18, created: 1797289640621, updated: 1797660840621, uses: 11, wins: 9, losses: 2 },
+    n_file_store: { id: "n_file_store", kind: "file", label: "src/kilocode/learning/store.ts", summary: "Atomic read-merge-write under BEGIN IMMEDIATE SQLite transaction", scope: "project", weight: 0.68, hits: 12, created: 1797289640621, updated: 1797548840621, uses: 8, wins: 7, losses: 1 },
+    n_file_distiller: { id: "n_file_distiller", kind: "file", label: "src/kilocode/learning/distiller.ts", summary: "extractTurnInsights + registerLlmDistiller (opt-in only)", scope: "project", weight: 0.52, hits: 6, created: 1797376040621, updated: 1797462440621, uses: 4, wins: 4, losses: 0 },
+    n_file_daemon: { id: "n_file_daemon", kind: "file", label: "src/kilocode/daemon/daemon.ts", summary: "Daemon lifecycle, flock locks, port allocation 4097-4116", scope: "project", weight: 0.66, hits: 15, created: 1797462440621, updated: 1797747240621, uses: 10, wins: 9, losses: 1 },
+    n_file_config: { id: "n_file_config", kind: "file", label: "src/config/config.ts", summary: "patchJsonc delete-only no-op guard; primaryPaths .kilocode/.legion", scope: "project", weight: 0.63, hits: 9, created: 1797376040621, updated: 1797660840621, uses: 6, wins: 6, losses: 0 },
+    n_ses_001: { id: "s_001", kind: "session", label: "ses_001", summary: "Payload error &#8594; recovery &#8594; fix applied", scope: "session", session: "ses_001", weight: 0.8, hits: 5, created: 1797574440621, updated: 1797660840621 },
+    n_ses_002: { id: "s_002", kind: "session", label: "ses_002", summary: "Compact fix session, approved artifact", scope: "session", session: "ses_002", weight: 0.85, hits: 4, created: 1797660840621, updated: 1797747240621 },
+    n_ses_003: { id: "s_003", kind: "session", label: "ses_003", summary: "Daemon rebrand + help.test fix", scope: "session", session: "ses_003", weight: 0.7, hits: 3, created: 1797548840621, updated: 1797635240621 },
+    n_ses_004: { id: "s_004", kind: "session", label: "ses_004", summary: "bash timeout, partial outcome", scope: "session", session: "ses_004", weight: 0.45, hits: 2, created: 1797376040621, updated: 1797462440621 }
+  },
+  edges: [
+    { from: "n_err_ctx", to: "n_fix_compact", kind: "FIXED_BY", weight: 0.9, hits: 5, updated: 1797747240621, session: "ses_002" },
+    { from: "n_err_ctx", to: "n_file_harness", kind: "RELATES_TO", weight: 0.5, hits: 2, updated: 1797660840621, session: "ses_001" },
+    { from: "n_fix_compact", to: "n_ses_002", kind: "SUCCEEDED_WITH", weight: 0.8, hits: 3, updated: 1797747240621, session: "ses_002" },
+    { from: "n_err_tool", to: "n_file_daemon", kind: "CAUSED_BY", weight: 0.4, hits: 1, updated: 1797548840621, session: "ses_004" },
+    { from: "n_pref_bash", to: "n_file_harness", kind: "PREFERS", weight: 0.6, hits: 4, updated: 1797660840621, session: "ses_001" },
+    { from: "n_pref_snapshot", to: "n_file_config", kind: "RELATES_TO", weight: 0.5, hits: 2, updated: 1797116840621, session: null },
+    { from: "n_fix_daemon", to: "n_ses_003", kind: "SUCCEEDED_WITH", weight: 0.7, hits: 2, updated: 1797635240621, session: "ses_003" },
+    { from: "n_file_graph", to: "n_file_store", kind: "CO_MODIFIED", weight: 0.7, hits: 4, updated: 1797660840621 },
+    { from: "n_file_store", to: "n_file_distiller", kind: "CO_MODIFIED", weight: 0.5, hits: 2, updated: 1797462440621 },
+    { from: "n_file_daemon", to: "n_file_config", kind: "RELATES_TO", weight: 0.4, hits: 1, updated: 1797660840621 },
+    { from: "n_ses_001", to: "n_err_ctx", kind: "CAUSED_BY", weight: 0.9, hits: 1, updated: 1797574440621, session: "ses_001" },
+    { from: "n_ses_004", to: "n_err_tool", kind: "CAUSED_BY", weight: 0.8, hits: 1, updated: 1797376040621, session: "ses_004" },
+    { from: "n_file_harness", to: "n_file_graph", kind: "CO_MODIFIED", weight: 0.6, hits: 3, updated: 1797747240621 }
+  ],
+  tools: {
+    learning: { name: "learning", calls: 1, successes: 1, failures: 0, totalMs: 42 },
+    bash: { name: "bash", calls: 34, successes: 27, failures: 7, totalMs: 82000, lastError: "timeout" },
+    read: { name: "read", calls: 52, successes: 49, failures: 3, totalMs: 14500, lastError: null },
+    grep: { name: "grep", calls: 21, successes: 18, failures: 3, totalMs: 9800, lastError: "permission denied" },
+    edit: { name: "edit", calls: 18, successes: 14, failures: 4, totalMs: 23000, lastError: "file not found" }
+  },
+  outcomes: [
+    { session: "ses_005", at: 1797657240621, status: "success", reason: "inferred", retrieved: ["n_pref_bash"], toolCalls: 6, toolErrors: 0 },
+    { session: "ses_004", at: 1797653640621, status: "failure", reason: "error", retrieved: [], toolCalls: 4, toolErrors: 2 },
+    { session: "ses_003", at: 1797650040621, status: "partial", reason: "interrupted", retrieved: ["n_err_ctx", "n_fix_compact"], toolCalls: 9, toolErrors: 1 },
+    { session: "ses_002", at: 1797646440621, status: "success", reason: "inferred", retrieved: ["n_fix_compact"], toolCalls: 7, toolErrors: 0 },
+    { session: "ses_001", at: 1797642840621, status: "failure", reason: "error", retrieved: [], toolCalls: 5, toolErrors: 3 }
+  ],
+  artifacts: {
+    a1: { id: "a1", kind: "fix", title: "Strip media before compaction retry", body: "When compaction returns 4MB payload error, strip completed tool outputs and media attachments before retrying.", files: ["src/kilocode/session/compaction-payload-recovery.ts"], status: "approved", session: "ses_002", evidence: "compaction-payload-recovery.test.ts", decidedBy: "human", created: 1797660840621, updated: 1797747240621, decidedAt: 1797747240621 },
+    a2: { id: "a2", kind: "preference", title: "Always use bash rg for code search", body: "Prefer bash ripgrep over glob tool for codebase searches.", files: [], status: "pending", session: "ses_001", evidence: null, decidedBy: null, created: 1797289640621, updated: 1797289640621 },
+    a3: { id: "a3", kind: "skill", title: "Recovery skill for payload-too-large", body: "Reusable skill that retries compaction after stripping media.", files: ["src/kilocode/session/compaction.ts"], status: "rejected", session: "ses_003", evidence: "gate check failed", decidedBy: "human", created: 1797116840621, updated: 1797116840621, decidedAt: 1797116840621 },
+    a4: { id: "a4", kind: "memory", title: "Legion project ID discovery", body: ".legion is primary; .kilocode is legacy fallback; config files legion.jsonc/legion.json with opencode.json* accepted.", files: ["src/kilocode/project-id.ts", "src/kilocode/paths.ts"], status: "approved", session: "ses_003", evidence: "project-id.test.ts", decidedBy: "human", created: 1797548840621, updated: 1797635240621, decidedAt: 1797635240621 }
+  }
+};
+
+let state = JSON.parse(JSON.stringify(DATA));
+let hovered = null;
+let selected = null;
+
+const canvas = document.getElementById('orbit');
+const ctx = canvas.getContext('2d', { alpha: false });
+const labels = document.getElementById('labels');
+let width, height, cx, cy;
+
+function resize() {
+  width = canvas.parentElement.clientWidth;
+  height = canvas.parentElement.clientHeight;
+  canvas.width = width;
+  canvas.height = height;
+  cx = width * 0.5;
+  cy = height * 0.5;
+}
+window.addEventListener('resize', resize);
+resize();
+
+const KIND_COLOR = {
+  file: "#a5b4fc", error: "#ef4444", fix: "#22c55e", pattern: "#c084fc",
+  tool: "#34d399", preference: "#fbbf24", session: "#94a3b8"
+};
+
+let time = 0;
+
+function layoutPositions() {
+  const pos = {};
+  const nodeArr = Object.values(state.nodes);
+  const rings = [
+    { kind: "session", r: 0.40 },
+    { kind: "fix", r: 0.54 },
+    { kind: "error", r: 0.68 },
+    { kind: "file", r: 0.80 },
+    { kind: "tool", r: 0.90 },
+    { kind: "preference", r: 0.97 },
+    { kind: "pattern", r: 0.97 }
+  ];
+  const idx = {};
+  rings.forEach(r => idx[r.kind] = 0);
+  nodeArr.forEach(nd => {
+    const ring = rings.find(r => r.kind === nd.kind) || rings[rings.length - 1];
+    const i = idx[nd.kind]++;
+    const base = (i / Math.max(1, (nodeArr.filter(x => x.kind === nd.kind).length || 1))) * Math.PI * 2;
+    const offset = (nd.id.charCodeAt(0) % 9) * 1.0;
+    const angle = base + offset;
+    const scale = Math.min(width, height) * 0.40;
+    pos[nd.id] = {
+      x: cx + Math.cos(angle) * ring.r * scale,
+      y: cy + Math.sin(angle) * ring.r * scale,
+      ring, base, angle
+    };
+  });
+  return pos;
+}
+
+let positions = layoutPositions();
+
+function draw() {
+  time += 0.0010;
+  const w = width, h = height;
+  ctx.clearRect(0, 0, w, h);
+
+  const edgeList = state.edges;
+  for (const e of edgeList) {
+    const p1 = positions[e.from], p2 = positions[e.to];
+    if (!p1 || !p2) continue;
+    const alpha = Math.min(0.55, 0.10 + 0.40 * (e.hits / 10));
+    ctx.strokeStyle = "rgba(120,135,170," + alpha + ")";
+    ctx.lineWidth = 0.7 + 1.8 * (e.hits / 10);
+    ctx.beginPath();
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    const dx = p2.y - p1.y, dy = p1.x - p2.x;
+    ctx.moveTo(p1.x, p1.y);
+    ctx.quadraticCurveTo(mx + dx * 0.28, my + dy * 0.28, p2.x, p2.y);
+    ctx.stroke();
+    const vx = p2.x - p1.x, vy = p2.y - p1.y, len = Math.hypot(vx, vy) || 1;
+    const ax = vx / len, ay = vy / len;
+    const tip = { x: p2.x - ax * 11, y: p2.y - ay * 11 };
+    ctx.fillStyle = "rgba(120,135,170," + alpha + ")";
+    ctx.beginPath();
+    ctx.moveTo(tip.x - ay * 5 + ax * 3, tip.y + ax * 5 + ay * 3);
+    ctx.lineTo(tip.x, tip.y);
+    ctx.lineTo(tip.x + ay * 5 + ax * 3, tip.y - ax * 5 + ay * 3);
+    ctx.fill();
+  }
+
+  const drift = time * 0.12;
+  for (const nd of Object.values(state.nodes)) {
+    const p = positions[nd.id];
+    const spin = drift * (0.7 + (nd.kind === "session" ? 0.35 : 0));
+    const angle = p.base + spin;
+    p.x = cx + Math.cos(angle) * p.ring.r * Math.min(w, h) * 0.40;
+    p.y = cy + Math.sin(angle) * p.ring.r * Math.min(h, w) * 0.40;
+    positions[nd.id] = p;
+  }
+
+  for (const nd of Object.values(state.nodes)) {
+    const p = positions[nd.id];
+    const isSel = selected === nd.id;
+    const isHov = hovered === nd.id;
+    const color = KIND_COLOR[nd.kind];
+    const r = 6 + Math.min(nd.hits / 25, 1) * 6 + (isSel ? 4 : 0) + (isHov ? 3 : 0);
+    ctx.shadowBlur = isSel ? 20 : (isHov ? 14 : 0);
+    ctx.shadowColor = color;
+    ctx.fillStyle = "#090b12";
+    ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (nd.weight > 0.75 || isSel) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+canvas.addEventListener('mousemove', (ev) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+  let hit = null;
+  for (const nd of Object.values(state.nodes)) {
+    const p = positions[nd.id]; if (!p) continue;
+    if (Math.hypot(mx - p.x, my - p.y) < 22) { hit = nd; break; }
+  }
+  hovered = hit ? hit.id : null;
+  updateLabels(hit ? hit.id : null);
+});
+canvas.addEventListener('click', (ev) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+  for (const nd of Object.values(state.nodes)) {
+    const p = positions[nd.id]; if (!p) continue;
+    if (Math.hypot(mx - p.x, my - p.y) < 22) { selected = nd.id; break; }
+  }
+  renderSidebar();
+  updateLabels(selected);
+});
+
+function updateLabels(id) {
+  labels.innerHTML = "";
+  if (!id) return;
+  const nd = state.nodes[id]; if (!nd) return;
+  const p = positions[id]; if (!p) return;
+  const el = document.createElement('div');
+  el.className = 'label show';
+  el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  el.innerHTML = '<div style="font-weight:700">' + escapeHtml(nd.label) + '</div><div style="font-size:10px;color:#94a3b8">' + escapeHtml(nd.kind) + ' &#8226; ' + nd.hits + ' hits &#8226; w:' + nd.weight.toFixed(2) + '</div>';
+  labels.appendChild(el);
+}
+
+function fmt(ms) { return new Date(ms).toLocaleString(); }
+function escapeHtml(s) { if (s == null) return ""; return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+function renderSidebar() {
+  const { nodes, edges, tools, outcomes, artifacts, project, projectName, updated } = state;
+  document.getElementById('projName').textContent = projectName;
+  document.getElementById('projPath').textContent = project;
+  document.getElementById('mNodes').textContent = Object.keys(nodes).length;
+  document.getElementById('mEdges').textContent = edges.length;
+  document.getElementById('mOutcomes').textContent = outcomes.length;
+  document.getElementById('mArtifacts').textContent = Object.keys(artifacts).length;
+  document.getElementById('mTools').textContent = Object.keys(tools).length;
+  document.getElementById('nodeCount').textContent = Object.keys(nodes).length;
+
+  const harPill = document.getElementById('pillHarness');
+  harPill.className = 'pill ok'; harPill.innerHTML = '<div class="led"></div>Harness active';
+  const stoPill = document.getElementById('pillStore');
+  stoPill.className = 'pill neutral'; stoPill.innerHTML = '<div class="led"></div>Store: sqlite';
+  const artPill = document.getElementById('pillArtifacts');
+  const pend = Object.values(artifacts).filter(a => a.status === 'pending').length;
+  const appr = Object.values(artifacts).filter(a => a.status === 'approved').length;
+  artPill.className = pend > 0 ? 'pill warn' : 'pill ok';
+  artPill.innerHTML = '<div class="led"></div>Artifacts: ' + pend + ' pending &#8226; ' + appr + ' approved';
+
+  const nl = document.getElementById('nodeList');
+  nl.innerHTML = Object.values(nodes).map(nd => {
+    const isSel = selected === nd.id;
+    const color = KIND_COLOR[nd.kind];
+    return '<div class="node-item ' + (isSel ? 'sel' : '') + '" onclick="appSelect(\'' + nd.id + '\')" style="' + (isSel ? 'border-color:' + color : '') + '"><div class="node-dot" style="background:' + color + '"></div><div class="node-info"><div class="node-name">' + escapeHtml(nd.label) + '</div><div class="node-sum">' + escapeHtml(nd.summary || '') + '</div></div><div class="node-meta">' + nd.hits + ' hits &#8226; w:' + nd.weight.toFixed(2) + '</div></div>';
+  }).join('');
+
+  const otbody = document.getElementById('outTable').querySelector('tbody');
+  otbody.innerHTML = outcomes.slice(-20).reverse().map(o => {
+    const cls = o.status === 'success' ? 'ok' : o.status === 'failure' ? 'bad' : 'warn';
+    return '<tr><td class="mono">' + escapeHtml(o.session) + '</td><td><span class="chip ' + cls + '">' + o.status + '</span></td><td>' + (o.retrieved && o.retrieved.length ? o.retrieved.length : '&#8212;') + '</td><td>' + o.toolCalls + '</td><td class="mono">' + escapeHtml(o.reason || '&#8212;') + '</td></tr>';
+  }).join('');
+
+  const atbody = document.getElementById('artTable').querySelector('tbody');
+  atbody.innerHTML = Object.values(artifacts).map(a => {
+    const cls = a.status === 'approved' ? 'ok' : a.status === 'rejected' ? 'bad' : 'warn';
+    return '<tr><td class="mono">' + escapeHtml(a.title) + '</td><td><span class="chip">' + a.kind + '</span></td><td><span class="chip ' + cls + '">' + a.status + '</span></td><td class="mono">' + escapeHtml(a.files.join(', ')) || '&#8212;' + '</td></tr>';
+  }).join('');
+}
+
+window.appSelect = (id) => { selected = id; renderSidebar(); updateLabels(id); };
+
+function showError(msg) {
+  const t = document.getElementById('errorToast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 5000);
+}
+
+try {
+  renderSidebar();
+  document.getElementById('dataCount').textContent = Object.keys(state.nodes).length;
+} catch (e) {
+  showError('Render error: ' + e.message);
+  console.error(e);
+}
+
+setTimeout(() => {
+  const first = Object.keys(state.nodes)[0];
+  if (first) { selected = first; renderSidebar(); updateLabels(first); }
+}, 500);
+</script>
+</body>
+</html>
