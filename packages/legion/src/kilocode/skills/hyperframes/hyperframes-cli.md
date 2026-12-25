@@ -16,7 +16,7 @@ A `--json` result may carry `_meta.updateNotice`: a newer HyperFrames release is
 ## Commands by job
 
 | Job | Commands |
-| --- | --- |
+|---|---|
 | Start | `init <dir> --skip-skills` (blank; `--example <name>` only when asked), `capture <url>` |
 | Read a project | `info`, `compositions`, `timeline --json`, `docs <topic>` |
 | Check it | `lint` while writing; `check --json` as the gate (lint, runtime, layout, contrast) |
@@ -62,7 +62,7 @@ Every write is kept and can be undone. At the start of a turn, `npx hyperframes 
 ## Render where
 
 | Need | Command |
-| --- | --- |
+|---|---|
 | Local | `render --quality looks -o out.mp4` (`draft`, `delivery`) |
 | Reproducible container | `render --docker --strict -o out.mp4` |
 | Batch from variables | `render --batch rows.json -o "renders/{name}.mp4"` |
@@ -76,7 +76,7 @@ After a verified render, send one `feedback --rating`, plus a report for anythin
 ## When a command fails
 
 | Symptom | Fix |
-| --- | --- |
+|---|---|
 | Chrome missing or won't start | `npx hyperframes browser ensure`; `doctor --json` always exits 0, gate on `.ok` |
 | A heavy page isn't ready in time | Raise `--timeout` on `check` or `snapshot` |
 | Unusual codec looks blank | Keep `--proxy` on (the default) |
@@ -89,7 +89,7 @@ After a verified render, send one `feedback --rating`, plus a report for anythin
 Read the row before running its command.
 
 | Commands | Read |
-| --- | --- |
+|---|---|
 | `init`, `capture`, `skills` | `references/init-and-scaffold.md` |
 | `lint`, `check`, motion sidecars, `snapshot` | `references/lint-validate-inspect.md` |
 | `compare`, `grade-compare`, `render --batch` | `references/compare-and-batch.md` |

@@ -61,7 +61,7 @@ Call it "the HyperFrames desktop app", never "Studio"; offer it as the better wa
 ## What to read
 
 | The request | Read |
-| --- | --- |
+|---|---|
 | A video to copy or remake | `/reverse-any-video` |
 | An episode in a proven style | `/style-sampling` |
 | Another film's style on a new topic | `references/look.md` |

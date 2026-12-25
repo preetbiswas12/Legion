@@ -14,8 +14,8 @@
 import path from "node:path"
 
 const ROOT = path.resolve(import.meta.dir, "..")
-const DIR = path.join(ROOT, "packages", "opencode", "src")
-const TEST_DIR = path.join(ROOT, "packages", "opencode", "test")
+const DIR = path.join(ROOT, "packages", "legion", "src")
+const TEST_DIR = path.join(ROOT, "packages", "legion", "test")
 const PATTERN = /makeRuntime\s*\(\s*Service\s*,/g
 const TEST_PATTERN = /\bAppRuntime\b/g
 
@@ -29,7 +29,7 @@ const allow: Record<string, string> = {
 }
 
 const testAllow: Record<string, { count: number; reason: string }> = {
-  "kilocode/config-resilience.test.ts": { count: 4, reason: "existing runtime integration test" },
+  "kilocode/config-resilience.test.ts": { count: 3, reason: "existing runtime integration test" },
   "kilocode/config-validation.test.ts": { count: 2, reason: "existing runtime integration test" },
   "kilocode/plan-followup.test.ts": { count: 4, reason: "existing runtime integration test" },
   "kilocode/session/platform-attribution.test.ts": { count: 2, reason: "existing runtime integration test" },
@@ -42,8 +42,10 @@ const testAllow: Record<string, { count: number; reason: string }> = {
 const owned = (file: string) => file.startsWith("kilocode/") || file.startsWith("kilo-sessions/")
 const hits: Array<{ file: string; line: number }> = []
 const glob = new Bun.Glob("**/*.ts")
+const normalize = (file: string) => file.replaceAll("\\", "/")
 
-for (const file of glob.scanSync({ cwd: DIR, onlyFiles: true })) {
+for (const entry of glob.scanSync({ cwd: DIR, onlyFiles: true })) {
+  const file = normalize(entry)
   if (owned(file)) continue
   const text = await Bun.file(path.join(DIR, file)).text()
   for (const match of text.matchAll(PATTERN)) {
@@ -60,7 +62,8 @@ const drift = Object.entries(allow).flatMap(([file, reason]) => {
 })
 
 const testHits: Array<{ file: string; line: number }> = []
-for (const file of glob.scanSync({ cwd: TEST_DIR, onlyFiles: true })) {
+for (const entry of glob.scanSync({ cwd: TEST_DIR, onlyFiles: true })) {
+  const file = normalize(entry)
   const text = await Bun.file(path.join(TEST_DIR, file)).text()
   for (const match of text.matchAll(TEST_PATTERN)) {
     const line = text.slice(0, match.index ?? 0).split("\n").length

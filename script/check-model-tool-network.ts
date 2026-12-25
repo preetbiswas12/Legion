@@ -12,7 +12,7 @@ import path from "node:path"
 import { opaque } from "../packages/legion/src/kilocode/sandbox/network-tools"
 
 const root = path.resolve(import.meta.dir, "..")
-const source = path.join(root, "packages", "opencode", "src")
+const source = path.join(root, "packages", "legion", "src")
 const dirs = ["tool", "kilocode/tool", "mcp"]
 const checks = [
   { name: "direct fetch", pattern: /\b(?:globalThis\.)?fetch\s*\(/g },

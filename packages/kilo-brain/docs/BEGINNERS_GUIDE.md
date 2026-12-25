@@ -65,7 +65,7 @@ You should see a version number like `v20.10.0`. If you see an error, restart yo
 You have two options for the AI that powers the plugin:
 
 | Feature | Claude Code | OpenCode |
-|---------|-------------|----------|
+|---|---|---|
 | **Made by** | Anthropic (official) | Community |
 | **AI Models** | Claude only | Multiple (OpenAI, Anthropic, etc.) |
 | **Best for** | Reliability, official support | Flexibility, multiple providers |

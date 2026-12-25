@@ -40,7 +40,6 @@ const active = new Set([
   "kilo-auto-close.yml",
   "nix-eval.yml",
   "nix-hashes.yml",
-  "npm.yml",
   "render-legion-film.yml",
   "smoke-test.yml",
   "test.yml",

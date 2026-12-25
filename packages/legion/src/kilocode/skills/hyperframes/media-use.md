@@ -20,16 +20,16 @@ It prints one line, `resolved <id> → <path> (<type>, <metadata>)`. List reusab
 ## Where it comes from
 
 | Need | Free | HyperFrames credits (`generate`) | Local or the person's own key |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | Music (`bgm`) | HeyGen catalog of 10k+ tracks (signed in) | `--type music` | MusicGen; Lyria (Gemini) |
-| Sound effects (`sfx`) | HeyGen (signed in); Openverse (credit CC BY); bundled | | |
+| Sound effects (`sfx`) | HeyGen (signed in); Openverse (credit CC BY); bundled |  |  |
 | Images, icons | HeyGen asset search, 75k+ (signed in) | `--type image` | mflux or Codex, if installed |
-| Logos (`logo`) | theSVG, GitHub avatar, favicon; never redrawn | | |
+| Logos (`logo`) | theSVG, GitHub avatar, favicon; never redrawn |  |  |
 | Voiceover (`voice`) | Voice Turbo, Free plan: 3 min a month | Voice Turbo on a paid plan, other HeyGen voices, clones | `npx hyperframes tts` (Kokoro on device) |
-| A presenter, shots, lipsync | | `--type avatar`, `video`, `lipsync` | LTX shots, if installed |
-| Transcripts | `npx hyperframes transcribe` (Parakeet or whisper) | | |
-| Cutouts | | Video: `--type cutout` | `npx hyperframes remove-background` |
-| Grades, LUTs, looks | `npx hyperframes media-treatment` | | |
+| A presenter, shots, lipsync |  | `--type avatar`, `video`, `lipsync` | LTX shots, if installed |
+| Transcripts | `npx hyperframes transcribe` (Parakeet or whisper) |  |  |
+| Cutouts |  | Video: `--type cutout` | `npx hyperframes remove-background` |
+| Grades, LUTs, looks | `npx hyperframes media-treatment` |  |  |
 
 **Sign in.** Every time a request needs a HeyGen model or the catalog, run `npx hyperframes auth status` first. Not signed in: tell the person in one line that sign-in is free and gives the music catalog, asset search and 3 min of Voice Turbo a month on the Free plan, ask them to type an exclamation mark and `npx hyperframes auth login` in the prompt, and wait until they say it is done. Local tools only when asked: `resolve` and the audio engine fall back to them unless given `--provider heygen`.
 
@@ -50,7 +50,7 @@ Scan a piece you build or review once for concrete gaps (on-screen text with no 
 ## Where to look
 
 | Task | Read |
-| --- | --- |
+|---|---|
 | Resolve, reuse, adopt, ingest, flags | `references/resolve.md` |
 | Grading, LUTs, `grade-compare` | `references/grading.md` |
 | Voiceover, music, sound effects, captions, transcription | `references/audio.md` |

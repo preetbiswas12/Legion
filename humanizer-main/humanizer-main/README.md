@@ -57,7 +57,7 @@ Humanizer follows the sample's rhythm, word choice, punctuation, and deliberate 
 ### Content patterns
 
 | # | Pattern | Before | After |
-|---|---------|--------|-------|
+|---|---|---|---|
 | 1 | **Inflated importance and legacy** | "marking a pivotal moment in the evolution of..." | "was established in 1989 as part of a wider decentralization" |
 | 2 | **Name-dropping to prove importance** | "cited in NYT, BBC, FT, and The Hindu" | Keep only useful, sourced context |
 | 3 | **Shallow -ing analysis** | "symbolizing... reflecting... showcasing..." | Keep only what the source supports |
@@ -68,7 +68,7 @@ Humanizer follows the sample's rhythm, word choice, punctuation, and deliberate 
 ### Language and grammar patterns
 
 | # | Pattern | Before | After |
-|---|---------|--------|-------|
+|---|---|---|---|
 | 7 | **Overused AI words** | "Actually... additionally... gated on... quietly... testament... landscape... showcasing" | "also... needs... remain common" |
 | 8 | **Avoiding is and are** | "serves as... features... boasts" | "is... has" |
 | 9 | **Not X but Y and clipped endings** | "It's not just X, it's Y", "..., no guessing" | State the point directly |
@@ -80,7 +80,7 @@ Humanizer follows the sample's rhythm, word choice, punctuation, and deliberate 
 ### Style patterns
 
 | # | Pattern | Before | After |
-|---|---------|--------|-------|
+|---|---|---|---|
 | 14 | **Em/en dashes** | "institutions—not the people—yet this continues—" | Cut them: periods, commas, colons, or parentheses |
 | 15 | **Too much bold text** | "**OKRs**, **KPIs**, **BMC**" | "OKRs, KPIs, BMC" |
 | 16 | **Lists with bold mini-headings** | "**Performance:** Performance improved" | Use prose when a list adds no value |
@@ -101,7 +101,7 @@ Humanizer follows the sample's rhythm, word choice, punctuation, and deliberate 
 ### Chatbot patterns
 
 | # | Pattern | Before | After |
-|---|---------|--------|-------|
+|---|---|---|---|
 | 20 | **Chatbot text left in the answer** | "I hope this helps! Let me know if..." | Remove it |
 | 21 | **Knowledge-limit disclaimers and guesses** | "While details are limited in available sources..." | State what is known or remove the claim |
 | 22 | **Overly agreeable tone** | "Great question! You're absolutely right!" | Answer directly |
@@ -109,7 +109,7 @@ Humanizer follows the sample's rhythm, word choice, punctuation, and deliberate 
 ### Filler and hedging
 
 | # | Pattern | Before | After |
-|---|---------|--------|-------|
+|---|---|---|---|
 | 23 | **Filler phrases** | "In order to", "Due to the fact that" | "To", "Because" |
 | 24 | **Too many qualifiers** | "could potentially possibly" | "may" |
 | 25 | **Generic positive endings** | "The future looks bright" | End with a fact or a sourced plan |

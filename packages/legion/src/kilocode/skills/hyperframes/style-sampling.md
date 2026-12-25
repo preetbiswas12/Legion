@@ -16,7 +16,7 @@ Thanks to the creators whose channels these styles learned from: Vox (America, E
 Style templates are a HyperFrames Pro feature. The CLI pulls them and the server checks the plan.
 
 | Template | Slug | Series | Makes | The person brings |
-| --- | --- | --- | --- | --- |
+|---|---|---|---|---|
 | Collage Explainer | `collage-explainer` | `american-policy` | English explainer on one American policy or history question | Voice |
 | Finance Explainer (财经讲解) | `finance-explainer` | `deep-dive` | 中文主持人讲透一个国家、商品或机构 | Voice and face |
 | Animated Science Explainer | `animated-science-explainer` | `science-explainer` | English fully drawn science explainer | Voice |

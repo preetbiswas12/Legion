@@ -336,7 +336,7 @@ snap connect obsidian:home
 The plugin automatically detects your operating system and configures the appropriate shell environment:
 
 | Platform | Shell | Profile Files Loaded |
-|----------|-------|---------------------|
+|---|---|---|
 | **Windows** | `cmd.exe` (via `COMSPEC`) | Uses system environment directly |
 | **macOS** | User's shell (`$SHELL`) | zsh: `~/.zshenv`, `~/.zprofile`, `~/.zshrc` |
 | **Linux** | User's shell (`$SHELL`) | bash: `~/.profile`, `~/.bash_profile`, `~/.bashrc` |

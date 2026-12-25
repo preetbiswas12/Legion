@@ -30,7 +30,7 @@ Tiers, `dropped` and `unindexed`, stale indexes, offline behaviour: `references/
 ## What's in it
 
 | Blocks: a scene with its own timeline | Examples |
-| --- | --- |
+|---|---|
 | Transitions | `beat-freeze-cut`, `chromatic-radial-split`, `cinematic-zoom` |
 | Overlays and lower thirds | `camcorder-hud`, `editorial-flash-overlay`, `lt-clean-bar` |
 | Title cards and kinetic type | `canopy-part-title`, `code-slice-hero` |
@@ -39,7 +39,7 @@ Tiers, `dropped` and `unindexed`, stale indexes, offline behaviour: `references/
 | 3D, shader and backgrounds | `app-showcase`, `aurora`, `blob` |
 
 | Components: a snippet merged into your scene | Examples |
-| --- | --- |
+|---|---|
 | Motion primitives and text effects | `agent-cursor`, `blur-in`, `bottom-up-letters` |
 | Caption styles | `caption-clip-wipe`, `caption-editorial-emphasis` |
 | Camera moves | `camera-shake`, `camera-scan-gate` |
